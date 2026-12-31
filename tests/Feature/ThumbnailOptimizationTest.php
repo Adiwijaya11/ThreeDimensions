@@ -39,13 +39,13 @@ class ThumbnailOptimizationTest extends TestCase
         Storage::disk('public')->assertExists($storedPath);
 
         $compressedSize = Storage::disk('public')->size($storedPath);
-        $this->assertLessThanOrEqual(153600, $compressedSize);
+        $this->assertLessThanOrEqual(262144, $compressedSize);
         $this->assertLessThan($originalSize, $compressedSize);
 
         $info = getimagesizefromstring((string) Storage::disk('public')->get($storedPath));
         $this->assertIsArray($info);
-        $this->assertLessThanOrEqual(960, $info[0]);
-        $this->assertLessThanOrEqual(720, $info[1]);
+        $this->assertLessThanOrEqual(1280, $info[0]);
+        $this->assertLessThanOrEqual(960, $info[1]);
     }
 
     public function test_updating_model_thumbnail_stores_compressed_webp_and_removes_old_file(): void
@@ -74,6 +74,6 @@ class ThumbnailOptimizationTest extends TestCase
         $this->assertStringEndsWith('.webp', $fresh->thumbnail_path);
         Storage::disk('public')->assertExists($fresh->thumbnail_path);
         Storage::disk('public')->assertMissing('models/thumbnails/old-thumb.png');
-        $this->assertLessThanOrEqual(153600, Storage::disk('public')->size($fresh->thumbnail_path));
+        $this->assertLessThanOrEqual(262144, Storage::disk('public')->size($fresh->thumbnail_path));
     }
 }

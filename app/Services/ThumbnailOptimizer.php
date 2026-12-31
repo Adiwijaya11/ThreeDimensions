@@ -6,14 +6,14 @@ use Illuminate\Support\Facades\Storage;
 
 class ThumbnailOptimizer
 {
-    private const MAX_WIDTH = 960;
+    private const MAX_WIDTH = 1280;
 
-    private const MAX_HEIGHT = 720;
+    private const MAX_HEIGHT = 960;
 
-    private const TARGET_MAX_BYTES = 153600; // 150 KB
+    private const TARGET_MAX_BYTES = 262144; // 256 KB
 
     /**
-     * Resize and compress a raster image into a lightweight WebP thumbnail (target <= 150 KB).
+     * Resize and compress a raster image into a sharp, lightweight WebP thumbnail (target <= 256 KB).
      * Falls back to storing the raw file if GD/WebP is unavailable or bytes are not a valid raster image.
      */
     public function optimizeAndStore(
@@ -107,7 +107,7 @@ class ThumbnailOptimizer
             }
 
             $bestBytes = null;
-            foreach ([82, 74, 66, 58, 50, 42] as $quality) {
+            foreach ([90, 86, 82, 78, 72] as $quality) {
                 ob_start();
                 $ok = @imagewebp($canvas, null, $quality);
                 $encoded = ob_get_clean();

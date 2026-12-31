@@ -1,6 +1,6 @@
 {
-  "_GLTFLoader-BriF-zKV.js": {
-    "file": "assets/GLTFLoader-BriF-zKV.js",
+  "_GLTFLoader-CuU2bsC_.js": {
+    "file": "assets/GLTFLoader-CuU2bsC_.js",
     "name": "GLTFLoader",
     "imports": [
       "resources/js/app.jsx"
@@ -100,27 +100,27 @@
     "isEntry": true
   },
   "resources/js/Components/Admin/AdminThreeStudio.jsx": {
-    "file": "assets/AdminThreeStudio-CljEEpWm.js",
+    "file": "assets/AdminThreeStudio-BUqgYhWz.js",
     "name": "AdminThreeStudio",
     "src": "resources/js/Components/Admin/AdminThreeStudio.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_GLTFLoader-BriF-zKV.js"
+      "_GLTFLoader-CuU2bsC_.js"
     ]
   },
   "resources/js/Components/ThreeViewer.jsx": {
-    "file": "assets/ThreeViewer-Bg58Sxuk.js",
+    "file": "assets/ThreeViewer-DURXS1PN.js",
     "name": "ThreeViewer",
     "src": "resources/js/Components/ThreeViewer.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_GLTFLoader-BriF-zKV.js"
+      "_GLTFLoader-CuU2bsC_.js"
     ]
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-l6Urll5-.js",
+    "file": "assets/app-CAHf4O5v.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,

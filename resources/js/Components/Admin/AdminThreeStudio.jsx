@@ -184,6 +184,8 @@ export default function AdminThreeStudio({
         );
         keyLight.position.set(4, 6, 4);
         keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(1024, 1024);
+        keyLight.shadow.bias = -0.0005;
         scene.add(keyLight);
         directionalRef.current = keyLight;
 
@@ -452,9 +454,23 @@ export default function AdminThreeStudio({
         let thumbnailBlob = null;
         if (renderer && scene) {
             const prevGridVisible = grid ? grid.visible : true;
+            const prevPixelRatio = renderer.getPixelRatio();
+            const prevSize = new THREE.Vector2();
+            renderer.getSize(prevSize);
+            const prevAspect = camera.aspect;
+
+            const captureWidth = 1280;
+            const captureHeight = 960;
+
             if (grid) {
                 grid.visible = false;
             }
+
+            // Render 1 crisp 4:3 HD frame off-layout (updateStyle = false avoids viewport flicker)
+            renderer.setPixelRatio(1);
+            renderer.setSize(captureWidth, captureHeight, false);
+            camera.aspect = captureWidth / captureHeight;
+            camera.updateProjectionMatrix();
             renderer.render(scene, camera);
 
             try {
@@ -469,6 +485,15 @@ export default function AdminThreeStudio({
                 thumbnailBlob = null;
             }
 
+            // Restore live viewport dimensions and grid immediately
+            camera.aspect = prevAspect;
+            camera.updateProjectionMatrix();
+            renderer.setPixelRatio(prevPixelRatio);
+            renderer.setSize(
+                Math.max(1, prevSize.x),
+                Math.max(1, prevSize.y),
+                false,
+            );
             if (grid) {
                 grid.visible = prevGridVisible;
             }
