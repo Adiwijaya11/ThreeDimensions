@@ -169,28 +169,103 @@ export default function HelpFaq({ siteSettings = {}, pageContent = {} }) {
                             {heroSubtitle}
                         </p>
 
-                        {/* Search Input */}
-                        <div className="relative mt-6 max-w-xl">
-                            <span
-                                aria-hidden="true"
-                                className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-td-steel dark:text-td-text-soft"
-                            >
-                                <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
-                                    <circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.8" />
-                                    <path d="M13.8 13.8L17.5 17.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                                </svg>
-                            </span>
-                            <input
-                                type="search"
-                                value={query}
-                                onChange={(e) => setQuery(e.target.value)}
-                                placeholder={
-                                    lang === 'id'
-                                        ? 'Cari pertanyaan (misal: QRIS, tekstur, lisensi, format)...'
-                                        : 'Search questions (e.g. QRIS, textures, license, formats)...'
-                                }
-                                className="h-12 w-full rounded-2xl border border-[#C5D3E6] bg-white pr-4 pl-11 text-sm font-medium text-td-canvas placeholder:text-td-slate-mid focus:border-td-blue focus:outline-none dark:border-td-steel dark:bg-td-canvas dark:text-td-ink dark:placeholder:text-td-text-soft dark:focus:border-td-blue-bright"
-                            />
+                        {/* Search Input (16px on mobile to prevent iOS/mobile auto-zoom) */}
+                        <div className="mt-6 max-w-xl">
+                            <div className="relative">
+                                <span
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-td-steel dark:text-td-text-soft"
+                                >
+                                    <svg width="17" height="17" viewBox="0 0 20 20" fill="none">
+                                        <circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.8" />
+                                        <path d="M13.8 13.8L17.5 17.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                                    </svg>
+                                </span>
+                                <input
+                                    type="text"
+                                    inputMode="search"
+                                    value={query}
+                                    onChange={(e) => {
+                                        const val = e.target.value;
+                                        setQuery(val);
+                                        if (val.trim()) {
+                                            setActiveCategory('all');
+                                        }
+                                    }}
+                                    placeholder={
+                                        lang === 'id'
+                                            ? 'Cari pertanyaan (QRIS, tekstur, lisensi, format)...'
+                                            : 'Search questions (QRIS, textures, license, formats)...'
+                                    }
+                                    aria-label={
+                                        lang === 'id'
+                                            ? 'Cari pertanyaan bantuan'
+                                            : 'Search help questions'
+                                    }
+                                    className="h-12 w-full rounded-2xl border border-[#C5D3E6] bg-white pr-11 pl-11 text-base font-medium text-td-canvas placeholder:text-td-slate-mid focus:border-td-blue focus:ring-2 focus:ring-td-blue/15 focus:outline-none sm:text-sm dark:border-td-steel dark:bg-td-canvas dark:text-td-ink dark:placeholder:text-td-text-soft dark:focus:border-td-blue-bright dark:focus:ring-td-blue-bright/20"
+                                />
+                                {query && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setQuery('')}
+                                        aria-label={
+                                            lang === 'id'
+                                                ? 'Hapus pencarian'
+                                                : 'Clear search'
+                                        }
+                                        className="absolute top-1/2 right-3 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#EEF4FB] text-td-steel transition-colors hover:bg-[#DCE4F0] hover:text-td-canvas dark:bg-td-surface dark:text-td-text-soft dark:hover:text-td-ink"
+                                    >
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                                            <path
+                                                d="M6 6l12 12M18 6 6 18"
+                                                stroke="currentColor"
+                                                strokeWidth="2.2"
+                                                strokeLinecap="round"
+                                            />
+                                        </svg>
+                                    </button>
+                                )}
+                            </div>
+
+                            {/* Quick Popular Search Chips + Live Result Count */}
+                            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                                <span className="text-[11px] font-semibold text-td-steel dark:text-td-text-soft">
+                                    {lang === 'id' ? 'Populer:' : 'Popular:'}
+                                </span>
+                                {(lang === 'id'
+                                    ? ['QRIS', 'Tekstur PBR', 'Format', 'Lisensi', 'Google']
+                                    : ['QRIS', 'PBR', 'Formats', 'License', 'Google']
+                                ).map((chip) => {
+                                    const activeChip =
+                                        query.trim().toLowerCase() ===
+                                        chip.toLowerCase();
+                                    return (
+                                        <button
+                                            key={chip}
+                                            type="button"
+                                            onClick={() => {
+                                                setActiveCategory('all');
+                                                setQuery(activeChip ? '' : chip);
+                                            }}
+                                            className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                                                activeChip
+                                                    ? 'border-td-blue-bright bg-td-blue-bright text-td-canvas'
+                                                    : 'border-[#DCE4F0] bg-white text-td-steel hover:border-td-blue hover:text-td-canvas dark:border-td-steel/50 dark:bg-td-canvas dark:text-td-text-soft dark:hover:border-td-blue-bright dark:hover:text-td-ink'
+                                            }`}
+                                        >
+                                            {chip}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            {query.trim() !== '' && (
+                                <p className="mt-2.5 text-xs font-medium text-td-steel dark:text-td-text-soft">
+                                    {lang === 'id'
+                                        ? `Menampilkan ${filteredFaqs.length} hasil untuk "${query.trim()}"`
+                                        : `Showing ${filteredFaqs.length} results for "${query.trim()}"`}
+                                </p>
+                            )}
                         </div>
                     </div>
                 </section>
@@ -222,8 +297,11 @@ export default function HelpFaq({ siteSettings = {}, pageContent = {} }) {
                         {/* FAQ Accordions */}
                         {filteredFaqs.length > 0 ? (
                             <div className="space-y-3">
-                                {filteredFaqs.map((item) => {
-                                    const isOpen = openId === item.id;
+                                {filteredFaqs.map((item, idx) => {
+                                    const isOpen =
+                                        query.trim() !== ''
+                                            ? openId === item.id || idx === 0
+                                            : openId === item.id;
                                     const question = lang === 'id' ? item.qId : item.qEn;
                                     const answer = lang === 'id' ? item.aId : item.aEn;
                                     return (
