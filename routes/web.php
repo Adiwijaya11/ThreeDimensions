@@ -11,6 +11,7 @@ use App\Models\ModelRating;
 use App\Models\PaymentSetting;
 use App\Models\SitePromotion;
 use App\Models\ThreeDModel;
+use App\Support\PageContentStore;
 use App\Support\SeoHelper;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Route;
@@ -126,9 +127,11 @@ Route::get('/models/{slug}/preview-glb', [ThreeDModelController::class, 'publicP
 
 Route::get('/bantuan', function (): Response {
     $siteSettings = PaymentSetting::loadSiteSettings();
+    $pages = PageContentStore::load();
 
     return Inertia::render('HelpFaq', [
         'siteSettings' => $siteSettings,
+        'pageContent' => $pages['help'] ?? [],
     ])->withViewData([
         'seo' => SeoHelper::help($siteSettings),
     ]);
@@ -137,9 +140,11 @@ Route::get('/bantuan', function (): Response {
 Route::get('/tentang', function (): Response {
     $hasModelsTable = Schema::hasTable('three_d_models');
     $siteSettings = PaymentSetting::loadSiteSettings();
+    $pages = PageContentStore::load();
 
     return Inertia::render('About', [
         'siteSettings' => $siteSettings,
+        'pageContent' => $pages['about'] ?? [],
         'stats' => [
             'assets' => $hasModelsTable ? ThreeDModel::query()->where('is_published', true)->count() : 0,
             'downloads' => $hasModelsTable ? (int) ThreeDModel::query()->where('is_published', true)->sum('downloads_count') : 0,
@@ -152,9 +157,11 @@ Route::get('/tentang', function (): Response {
 
 Route::get('/privasi', function (): Response {
     $siteSettings = PaymentSetting::loadSiteSettings();
+    $pages = PageContentStore::load();
 
     return Inertia::render('PrivacyPolicy', [
         'siteSettings' => $siteSettings,
+        'pageContent' => $pages['privacy'] ?? [],
     ])->withViewData([
         'seo' => SeoHelper::legal(
             'Kebijakan Privasi',
@@ -167,9 +174,11 @@ Route::get('/privasi', function (): Response {
 
 Route::get('/syarat-ketentuan', function (): Response {
     $siteSettings = PaymentSetting::loadSiteSettings();
+    $pages = PageContentStore::load();
 
     return Inertia::render('TermsOfService', [
         'siteSettings' => $siteSettings,
+        'pageContent' => $pages['terms'] ?? [],
     ])->withViewData([
         'seo' => SeoHelper::legal(
             'Syarat & Ketentuan',
@@ -294,4 +303,5 @@ Route::middleware(['auth', 'superadmin'])->prefix('superadmin')->name('superadmi
     Route::post('/settings/site', [SuperadminController::class, 'updateSiteSettings'])->name('settings.site');
     Route::post('/settings/profile', [SuperadminController::class, 'updateAdminProfile'])->name('settings.profile');
     Route::post('/settings/maintenance', [SuperadminController::class, 'runMaintenance'])->name('settings.maintenance');
+    Route::post('/pages', [SuperadminController::class, 'updatePageContent'])->name('pages.update');
 });

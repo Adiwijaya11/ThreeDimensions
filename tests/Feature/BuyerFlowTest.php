@@ -200,4 +200,38 @@ class BuyerFlowTest extends TestCase
         $user->refresh();
         $this->assertTrue(Hash::check('NewSecurePass99!', $user->password));
     }
+
+    public function test_superadmin_can_manage_public_page_contents(): void
+    {
+        $regularUser = User::factory()->create(['role' => 'user']);
+        $admin = User::factory()->create(['role' => 'superadmin']);
+
+        $this->actingAs($regularUser)
+            ->post('/superadmin/pages', [
+                'page' => 'about',
+                'title_id' => 'Unauthorized',
+            ])
+            ->assertStatus(403);
+
+        $this->actingAs($admin)
+            ->withSession(['admin_login_at' => time()])
+            ->post('/superadmin/pages', [
+                'page' => 'about',
+                'badge_id' => 'Studio Custom',
+                'title_id' => 'Studio 3D Custom Terpercaya',
+                'subtitle_id' => 'Deskripsi baru dari Superadmin.',
+                'pillars' => [
+                    [
+                        'title_id' => 'Pilar Uji 1',
+                        'body_id' => 'Penjelasan pilar uji.',
+                    ],
+                ],
+            ])
+            ->assertRedirect('/superadmin#pages');
+
+        $this->get('/tentang')
+            ->assertOk()
+            ->assertSee('Studio 3D Custom Terpercaya')
+            ->assertSee('Pilar Uji 1');
+    }
 }

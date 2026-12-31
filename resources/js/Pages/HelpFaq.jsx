@@ -64,13 +64,40 @@ const FAQ_ITEMS = [
     },
 ];
 
-export default function HelpFaq({ siteSettings = {} }) {
+export default function HelpFaq({ siteSettings = {}, pageContent = {} }) {
     const { auth } = usePage().props;
     const { theme, toggleTheme } = useTheme();
     const { lang, setLang } = useLocale();
     const [activeCategory, setActiveCategory] = useState('all');
     const [query, setQuery] = useState('');
     const [openId, setOpenId] = useState('formats');
+
+    const faqSource =
+        Array.isArray(pageContent.faqs) && pageContent.faqs.length > 0
+            ? pageContent.faqs.map((item, idx) => ({
+                  id: item.id || `faq-${idx}`,
+                  category: item.category || 'downloads',
+                  qId: item.q_id || item.qId || '',
+                  aId: item.a_id || item.aId || '',
+                  qEn: item.q_en || item.qEn || item.q_id || '',
+                  aEn: item.a_en || item.aEn || item.a_id || '',
+              }))
+            : FAQ_ITEMS;
+
+    const heroBadge =
+        lang === 'id'
+            ? pageContent.badge_id || 'Pusat Bantuan & FAQ'
+            : pageContent.badge_en || 'Help Center & FAQ';
+    const heroTitle =
+        lang === 'id'
+            ? pageContent.title_id || 'Ada yang bisa kami bantu?'
+            : pageContent.title_en || 'How can we help you?';
+    const heroSubtitle =
+        lang === 'id'
+            ? pageContent.subtitle_id ||
+              'Temukan jawaban cepat seputar format file 3D, tekstur PBR, pembayaran ZannPay, bukti transaksi Gmail, dan lisensi komersial.'
+            : pageContent.subtitle_en ||
+              'Find quick answers on 3D file formats, PBR textures, ZannPay payments, email receipts, and commercial licensing.';
 
     const categories = [
         { id: 'all', label: lang === 'id' ? 'Semua Topik' : 'All Topics' },
@@ -94,7 +121,7 @@ export default function HelpFaq({ siteSettings = {} }) {
 
     const filteredFaqs = useMemo(() => {
         const q = query.trim().toLowerCase();
-        return FAQ_ITEMS.filter((item) => {
+        return faqSource.filter((item) => {
             if (activeCategory !== 'all' && item.category !== activeCategory) {
                 return false;
             }
@@ -104,7 +131,7 @@ export default function HelpFaq({ siteSettings = {} }) {
             const hay = `${item.qId} ${item.aId} ${item.qEn} ${item.aEn}`.toLowerCase();
             return hay.includes(q);
         });
-    }, [activeCategory, query]);
+    }, [faqSource, activeCategory, query]);
 
     const supportEmail = siteSettings.support_email || 'vizziocraft@gmail.com';
     const rawWa = String(siteSettings.support_whatsapp || '083114592416').trim();
@@ -133,17 +160,13 @@ export default function HelpFaq({ siteSettings = {} }) {
                 <section className="rounded-3xl border border-[#DCE4F0] bg-[#F7FAFE] p-6 sm:p-10 lg:p-12 dark:border-td-surface dark:bg-td-recessed">
                     <div className="max-w-3xl">
                         <span className="inline-flex items-center rounded-full border border-[#DCE4F0] bg-white px-3 py-1 text-[11px] font-bold tracking-wider text-td-blue uppercase dark:border-td-steel/50 dark:bg-td-canvas dark:text-td-blue-bright">
-                            {lang === 'id' ? 'Pusat Bantuan & FAQ' : 'Help Center & FAQ'}
+                            {heroBadge}
                         </span>
                         <h1 className="mt-4 font-display text-2xl font-bold tracking-tight text-td-canvas sm:text-4xl dark:text-td-ink">
-                            {lang === 'id'
-                                ? 'Ada yang bisa kami bantu?'
-                                : 'How can we help you?'}
+                            {heroTitle}
                         </h1>
                         <p className="mt-2.5 text-sm leading-relaxed text-td-steel sm:text-base dark:text-td-text">
-                            {lang === 'id'
-                                ? 'Temukan jawaban cepat seputar format file 3D, tekstur PBR, pembayaran ZannPay, bukti transaksi Gmail, dan lisensi komersial.'
-                                : 'Find quick answers on 3D file formats, PBR textures, ZannPay payments, email receipts, and commercial licensing.'}
+                            {heroSubtitle}
                         </p>
 
                         {/* Search Input */}

@@ -4,6 +4,7 @@ import CategoriesManager from '../../Components/Admin/CategoriesManager';
 import ConfirmDeleteModal from '../../Components/Admin/ConfirmDeleteModal';
 import FinanceManager from '../../Components/Admin/FinanceManager';
 import ModelsManager from '../../Components/Admin/ModelsManager';
+import PagesManager from '../../Components/Admin/PagesManager';
 import PaymentsManager from '../../Components/Admin/PaymentsManager';
 import PromoManager from '../../Components/Admin/PromoManager';
 import SettingsManager from '../../Components/Admin/SettingsManager';
@@ -129,7 +130,7 @@ function RegistrationsBarChart({ data, lang }) {
     );
 }
 
-const VALID_SECTIONS = ['overview', 'models', 'payments', 'withdraw', 'transactions', 'finance', 'users', 'categories', 'promo', 'settings'];
+const VALID_SECTIONS = ['overview', 'models', 'payments', 'withdraw', 'transactions', 'finance', 'users', 'categories', 'promo', 'pages', 'settings'];
 
 function getInitialSection() {
     if (typeof window === 'undefined') {
@@ -158,6 +159,7 @@ export default function Dashboard({
     zannpayWithdrawals = [],
     financeData = {},
     siteSettings = {},
+    pageContents = {},
     systemDiagnostics = {},
 }) {
     const { auth, flash, errors } = usePage().props;
@@ -846,6 +848,14 @@ export default function Dashboard({
                         {activeSection === 'promo' && (
                             <PromoManager
                                 promotions={promotions}
+                                lang={lang}
+                            />
+                        )}
+
+                        {/* PAGES SECTION */}
+                        {activeSection === 'pages' && (
+                            <PagesManager
+                                pageContents={pageContents}
                                 lang={lang}
                             />
                         )}

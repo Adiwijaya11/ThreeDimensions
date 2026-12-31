@@ -10,6 +10,7 @@ use App\Models\SitePromotion;
 use App\Models\ThreeDModel;
 use App\Models\User;
 use App\Services\ZannPayService;
+use App\Support\PageContentStore;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -159,6 +160,7 @@ class SuperadminController extends Controller
             'zannpayWithdrawals' => $zannpayWithdrawals,
             'financeData' => $financeData,
             'siteSettings' => $siteSettings,
+            'pageContents' => PageContentStore::load(),
             'systemDiagnostics' => $systemDiagnostics,
         ]);
     }
@@ -1060,6 +1062,96 @@ class SuperadminController extends Controller
         ]);
 
         return redirect('/superadmin#settings')->with('status', 'Pengaturan platform berhasil disimpan.');
+    }
+
+    public function updatePageContent(Request $request): RedirectResponse
+    {
+        $validated = $request->validate(
+            [
+                'page' => ['required', Rule::in(['about', 'help', 'terms', 'privacy'])],
+                'badge_id' => ['nullable', 'string', 'max:80'],
+                'badge_en' => ['nullable', 'string', 'max:80'],
+                'title_id' => ['required', 'string', 'max:200'],
+                'title_en' => ['nullable', 'string', 'max:200'],
+                'subtitle_id' => ['nullable', 'string', 'max:600'],
+                'subtitle_en' => ['nullable', 'string', 'max:600'],
+                'pillars' => ['nullable', 'array', 'max:10'],
+                'pillars.*.title_id' => ['required', 'string', 'max:160'],
+                'pillars.*.body_id' => ['required', 'string', 'max:1000'],
+                'pillars.*.title_en' => ['nullable', 'string', 'max:160'],
+                'pillars.*.body_en' => ['nullable', 'string', 'max:1000'],
+                'faqs' => ['nullable', 'array', 'max:50'],
+                'faqs.*.id' => ['nullable', 'string', 'max:60'],
+                'faqs.*.category' => ['required', Rule::in(['downloads', 'payment', 'license', 'account'])],
+                'faqs.*.q_id' => ['required', 'string', 'max:300'],
+                'faqs.*.a_id' => ['required', 'string', 'max:2000'],
+                'faqs.*.q_en' => ['nullable', 'string', 'max:300'],
+                'faqs.*.a_en' => ['nullable', 'string', 'max:2000'],
+                'sections' => ['nullable', 'array', 'max:30'],
+                'sections.*.title_id' => ['required', 'string', 'max:200'],
+                'sections.*.body_id' => ['required', 'string', 'max:3000'],
+                'sections.*.title_en' => ['nullable', 'string', 'max:200'],
+                'sections.*.body_en' => ['nullable', 'string', 'max:3000'],
+            ],
+            [
+                'page.required' => 'Jenis halaman wajib dipilih.',
+                'title_id.required' => 'Judul halaman (ID) wajib diisi.',
+            ],
+        );
+
+        $pageKey = (string) $validated['page'];
+        $all = PageContentStore::load();
+        $current = is_array($all[$pageKey] ?? null) ? $all[$pageKey] : [];
+
+        $updated = array_merge($current, [
+            'badge_id' => trim((string) ($validated['badge_id'] ?? $current['badge_id'] ?? '')),
+            'badge_en' => trim((string) ($validated['badge_en'] ?? $current['badge_en'] ?? '')),
+            'title_id' => trim((string) $validated['title_id']),
+            'title_en' => trim((string) ($validated['title_en'] ?? '')) ?: trim((string) $validated['title_id']),
+            'subtitle_id' => trim((string) ($validated['subtitle_id'] ?? '')),
+            'subtitle_en' => trim((string) ($validated['subtitle_en'] ?? '')) ?: trim((string) ($validated['subtitle_id'] ?? '')),
+        ]);
+
+        if ($pageKey === 'about' && isset($validated['pillars'])) {
+            $updated['pillars'] = array_values(array_map(static fn (array $item): array => [
+                'title_id' => trim($item['title_id']),
+                'body_id' => trim($item['body_id']),
+                'title_en' => trim((string) ($item['title_en'] ?? '')) ?: trim($item['title_id']),
+                'body_en' => trim((string) ($item['body_en'] ?? '')) ?: trim($item['body_id']),
+            ], $validated['pillars']));
+        }
+
+        if ($pageKey === 'help' && isset($validated['faqs'])) {
+            $updated['faqs'] = array_values(array_map(static fn (array $item, int $idx): array => [
+                'id' => trim((string) ($item['id'] ?? '')) ?: 'faq-'.($idx + 1).'-'.Str::lower(Str::random(4)),
+                'category' => $item['category'],
+                'q_id' => trim($item['q_id']),
+                'a_id' => trim($item['a_id']),
+                'q_en' => trim((string) ($item['q_en'] ?? '')) ?: trim($item['q_id']),
+                'a_en' => trim((string) ($item['a_en'] ?? '')) ?: trim($item['a_id']),
+            ], $validated['faqs'], array_keys($validated['faqs'])));
+        }
+
+        if (in_array($pageKey, ['terms', 'privacy'], true) && isset($validated['sections'])) {
+            $updated['sections'] = array_values(array_map(static fn (array $item): array => [
+                'title_id' => trim($item['title_id']),
+                'body_id' => trim($item['body_id']),
+                'title_en' => trim((string) ($item['title_en'] ?? '')) ?: trim($item['title_id']),
+                'body_en' => trim((string) ($item['body_en'] ?? '')) ?: trim($item['body_id']),
+            ], $validated['sections']));
+        }
+
+        $all[$pageKey] = $updated;
+        PageContentStore::save($all);
+
+        $labelMap = [
+            'about' => 'Tentang Kami',
+            'help' => 'Bantuan & FAQ',
+            'terms' => 'Syarat & Lisensi',
+            'privacy' => 'Kebijakan Privasi',
+        ];
+
+        return redirect('/superadmin#pages')->with('status', 'Konten halaman '.($labelMap[$pageKey] ?? $pageKey).' berhasil diperbarui.');
     }
 
     public function updateAdminProfile(Request $request): RedirectResponse

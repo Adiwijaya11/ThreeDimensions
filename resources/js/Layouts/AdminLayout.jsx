@@ -89,6 +89,24 @@ function NavIcon({ id }) {
                     />
                 </svg>
             );
+        case 'pages':
+            return (
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                        d="M6.5 3.5h8l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5.5 20V5A1.5 1.5 0 0 1 7 3.5Z"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinejoin="round"
+                    />
+                    <path
+                        d="M14.5 3.5V8H19M8.5 12h7M8.5 15.5h5"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    />
+                </svg>
+            );
         case 'users':
             return (
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -249,6 +267,10 @@ export default function AdminLayout({
                 {
                     id: 'promo',
                     label: lang === 'id' ? 'Promosi' : 'Promotion',
+                },
+                {
+                    id: 'pages',
+                    label: lang === 'id' ? 'Halaman' : 'Pages',
                 },
                 {
                     id: 'settings',

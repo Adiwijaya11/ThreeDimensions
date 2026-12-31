@@ -4,7 +4,7 @@ import Navbar from '../Components/Navbar';
 import { useLocale } from '../hooks/useLocale';
 import { useTheme } from '../hooks/useTheme';
 
-export default function PrivacyPolicy({ siteSettings = {} }) {
+export default function PrivacyPolicy({ siteSettings = {}, pageContent = {} }) {
     const { auth } = usePage().props;
     const { theme, toggleTheme } = useTheme();
     const { lang, setLang } = useLocale();
@@ -13,8 +13,28 @@ export default function PrivacyPolicy({ siteSettings = {} }) {
     const supportEmail = siteSettings.support_email || 'vizziocraft@gmail.com';
     const supportWa = siteSettings.support_whatsapp || '083114592416';
 
-    const sections =
+    const heroBadge =
         lang === 'id'
+            ? pageContent.badge_id || 'Dokumen Legal'
+            : pageContent.badge_en || 'Legal Document';
+    const heroTitle =
+        lang === 'id'
+            ? pageContent.title_id || 'Kebijakan Privasi'
+            : pageContent.title_en || 'Privacy Policy';
+    const heroSubtitle =
+        lang === 'id'
+            ? pageContent.subtitle_id ||
+              `Berlaku untuk seluruh layanan dan platform ${siteName}.`
+            : pageContent.subtitle_en ||
+              `Applies to all services and pages on ${siteName}.`;
+
+    const sections =
+        Array.isArray(pageContent.sections) && pageContent.sections.length > 0
+            ? pageContent.sections.map((sec) => ({
+                  title: lang === 'id' ? sec.title_id : sec.title_en || sec.title_id,
+                  body: lang === 'id' ? sec.body_id : sec.body_en || sec.body_id,
+              }))
+            : lang === 'id'
             ? [
                   {
                       title: '1. Informasi yang Kami Kumpulkan',
@@ -90,15 +110,13 @@ export default function PrivacyPolicy({ siteSettings = {} }) {
             <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 pt-24 pb-16 sm:px-6 sm:pt-28 sm:pb-20 lg:px-8">
                 <section className="rounded-3xl border border-[#DCE4F0] bg-[#F7FAFE] p-6 sm:p-10 dark:border-td-surface dark:bg-td-recessed">
                     <span className="inline-flex items-center rounded-full border border-[#DCE4F0] bg-white px-3 py-1 text-[11px] font-bold tracking-wider text-td-blue uppercase dark:border-td-steel/50 dark:bg-td-canvas dark:text-td-blue-bright">
-                        {lang === 'id' ? 'Dokumen Legal' : 'Legal Document'}
+                        {heroBadge}
                     </span>
                     <h1 className="mt-4 font-display text-2xl font-bold tracking-tight text-td-canvas sm:text-4xl dark:text-td-ink">
-                        {lang === 'id' ? 'Kebijakan Privasi' : 'Privacy Policy'}
+                        {heroTitle}
                     </h1>
                     <p className="mt-2 text-xs text-td-steel sm:text-sm dark:text-td-text-soft">
-                        {lang === 'id'
-                            ? `Berlaku untuk seluruh layanan dan platform ${siteName}.`
-                            : `Applies to all services and pages on ${siteName}.`}
+                        {heroSubtitle}
                     </p>
                 </section>
 
