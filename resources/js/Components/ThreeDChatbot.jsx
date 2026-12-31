@@ -139,99 +139,372 @@ function CubeBotAvatar({ size = 40, animated = false }) {
     );
 }
 
+const SYNONYM_MAP = {
+    rumah: ['house', 'tropical', 'interior', 'architecture'],
+    bangunan: ['house', 'tropical', 'interior'],
+    interior: ['interior', 'house', 'tropical'],
+    sepatu: ['boots', 'sneakers', 'footwear'],
+    boot: ['boots', 'footwear'],
+    boots: ['boots', 'footwear'],
+    sneaker: ['sneakers', 'footwear'],
+    jaket: ['jacket', 'coat', 'hoodie', 'tops'],
+    baju: ['tunic', 'jacket', 'hoodie', 'coat', 'tops'],
+    kaos: ['tunic', 'tops', 'hoodie'],
+    hoodie: ['hoodie', 'jacket', 'tops'],
+    mantel: ['coat', 'jacket', 'tops'],
+    tunik: ['tunic', 'fantasy', 'tops'],
+    pakaian: ['tops', 'bottoms', 'jacket', 'tunic', 'hoodie'],
+    celana: ['pants', 'trousers', 'bottoms', 'cargo'],
+    rok: ['skirt', 'bottoms'],
+    tas: ['bag', 'backpack', 'crossbody', 'accessories'],
+    ransel: ['backpack', 'tactical', 'bag'],
+    sarung: ['gloves', 'accessories'],
+    tangan: ['gloves', 'accessories'],
+    sabuk: ['belt', 'utility', 'buckles', 'accessories'],
+    syal: ['scarf', 'layered', 'accessories'],
+    aksesoris: ['accessories', 'belt', 'bag', 'gloves', 'scarf', 'buckles', 'shoulder'],
+    zirah: ['armored', 'fantasy', 'shoulder'],
+    fantasi: ['fantasy', 'adventure', 'tunic', 'boots'],
+    taktis: ['tactical', 'cargo', 'utility', 'backpack'],
+    futuristik: ['futuristic', 'tech', 'cropped'],
+};
+
+function expandQueryTokens(rawQuery) {
+    const cleaned = rawQuery
+        .toLowerCase()
+        .replace(/[^a-z0-9.\s]/g, ' ')
+        .trim();
+    const stopWords = new Set([
+        'cari', 'carikan', 'ada', 'model', 'aset', 'asset', '3d', 'yang',
+        'dong', 'tolong', 'mau', 'ingin', 'beli', 'unduh', 'download',
+        'lihat', 'tampilkan', 'rekomendasi', 'find', 'show', 'me', 'some',
+        'the', 'for', 'with', 'dan', 'atau', 'di', 'ke', 'dari', 'apa',
+    ]);
+    const baseTokens = cleaned
+        .split(/\s+/)
+        .filter((t) => t.length >= 2 && !stopWords.has(t));
+    const expanded = new Set(baseTokens);
+    baseTokens.forEach((tok) => {
+        if (SYNONYM_MAP[tok]) {
+            SYNONYM_MAP[tok].forEach((syn) => expanded.add(syn));
+        }
+    });
+    return Array.from(expanded);
+}
+
+function parseBudgetRupiah(text) {
+    const match = text.match(
+        /(?:di\s*bawah|under|maks(?:imal)?|max|budget|<|<=)\s*(?:rp\.?\s*)?(\d+(?:[.,]\d+)?)\s*(rb|ribu|k|jt|juta)?/i,
+    );
+    if (!match) {
+        return null;
+    }
+    const rawNum = Number.parseFloat(match[1].replace(/\./g, '').replace(',', '.'));
+    if (!Number.isFinite(rawNum) || rawNum <= 0) {
+        return null;
+    }
+    const unit = (match[2] || '').toLowerCase();
+    if (unit === 'jt' || unit === 'juta') {
+        return rawNum * 1000000;
+    }
+    if (unit === 'rb' || unit === 'ribu' || unit === 'k') {
+        return rawNum * 1000;
+    }
+    return rawNum;
+}
+
+function searchCatalogSmart(rawText, catalogModels) {
+    const tokens = expandQueryTokens(rawText);
+    const directQuery = rawText.trim().toLowerCase();
+
+    return catalogModels
+        .map((item) => {
+            const formatsText = Array.isArray(item.formats_list)
+                ? item.formats_list.join(' ')
+                : item.formatExt || '';
+            const haystack = `${item.title || ''} ${item.category || ''} ${formatsText} ${item.textures || ''}`.toLowerCase();
+            let score = scoreFuzzyMatch(
+                directQuery,
+                item.title,
+                item.category,
+                formatsText,
+            );
+            tokens.forEach((tok) => {
+                if (haystack.includes(tok)) {
+                    score += tok.length >= 4 ? 18 : 10;
+                }
+            });
+            return { item, score };
+        })
+        .filter((entry) => entry.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 4)
+        .map((entry) => entry.item);
+}
+
 function buildBotReply(rawText, catalogModels, lang) {
     const q = rawText.trim().toLowerCase();
     const isId = lang !== 'en';
 
-    if (
-        /gratis|free/i.test(q) &&
-        !/bayar|harga|mahal/i.test(q)
-    ) {
-        const freeItems = catalogModels
-            .filter((m) => m.tier === 'free')
-            .slice(0, 3);
+    // 1. Greetings & Thanks
+    if (/^(halo|hai|hello|hi|hey|p|permisi|selamat\s+(pagi|siang|sore|malam))\b/i.test(q)) {
         return {
             text: isId
-                ? 'Ini beberapa aset 3D gratis yang siap langsung diunduh setelah login:'
-                : 'Here are free 3D assets ready to download once signed in:',
-            models: freeItems,
+                ? `Halo! Saya Vexy, asisten pintar ThreeDimensions. Saat ini ada ${catalogModels.length} aset 3D siap pakai. Mau cari model apa (misal "rumah", "jaket", "sepatu boots"), tanya format, atau bantuan pembayaran?`
+                : `Hi! I'm Vexy, your smart ThreeDimensions assistant. We have ${catalogModels.length} ready-to-use 3D assets. What are you looking for today?`,
+            models: [],
+            suggestions: isId
+                ? ['Cari aset gratis', 'Kategori apa saja?', 'Cari rumah 3D', 'Cara bayar QRIS']
+                : ['Find free assets', 'List categories', 'Find 3D house', 'How to pay?'],
         };
     }
 
-    if (/populer|trending|terbaik|best|bagus/i.test(q)) {
-        const popular = [...catalogModels]
-            .sort((a, b) => {
-                const aDl =
-                    Number(a.downloads_count) ||
-                    Number.parseFloat(String(a.downloads || '0')) ||
-                    0;
-                const bDl =
-                    Number(b.downloads_count) ||
-                    Number.parseFloat(String(b.downloads || '0')) ||
-                    0;
-                return bDl - aDl;
-            })
-            .slice(0, 3);
+    if (/^(makasih|terima\s*kasih|thanks|thank\s*you|thx|mantap|oke|ok|sip)\b/i.test(q)) {
         return {
             text: isId
-                ? 'Berikut aset 3D yang paling banyak diunduh saat ini:'
-                : 'Here are our most popular 3D assets right now:',
+                ? 'Sama-sama! Kalau butuh cari aset 3D lain, cek format, atau bantuan transaksi, tinggal chat Vexy lagi ya.'
+                : 'You are welcome! Feel free to ask anytime if you need help finding 3D assets or checking formats.',
+            models: [],
+            suggestions: isId
+                ? ['Rekomendasi populer', 'Cari aset gratis', 'Aset saya']
+                : ['Popular models', 'Find free assets', 'My assets'],
+        };
+    }
+
+    // 2. Support / Contact / Admin / WhatsApp
+    if (/kontak|hubungi|admin|cs\b|whatsapp|\bwa\b|email|komplain|bantuan|faq/i.test(q)) {
+        return {
+            text: isId
+                ? 'Tim dukungan ThreeDimensions siap membantu:\n• Email: vizziocraft@gmail.com\n• WhatsApp: 083114592416\nAnda juga bisa membaca panduan lengkap di halaman Bantuan & FAQ.'
+                : 'Reach ThreeDimensions support anytime:\n• Email: vizziocraft@gmail.com\n• WhatsApp: 083114592416\nOr browse our Help & FAQ center.',
+            models: [],
+            actions: [
+                { label: isId ? 'Buka Bantuan & FAQ' : 'Open Help & FAQ', href: '/bantuan' },
+                { label: 'WhatsApp 083114592416', href: 'https://wa.me/6283114592416', external: true },
+            ],
+        };
+    }
+
+    // 3. Account, My Assets, Re-download, Google Login, Password Reset
+    if (/aset\s*saya|riwayat|pesanan|order|download\s*ulang|unduh\s*ulang|sudah\s*beli/i.test(q)) {
+        return {
+            text: isId
+                ? 'Semua model 3D yang sudah Anda beli maupun klaim gratis tersimpan permanen di halaman Aset Saya (/pesanan). Anda bisa mengunduh ulang format satuan maupun paket ZIP kapan saja tanpa bayar lagi.'
+                : 'All purchased and claimed free 3D models stay permanently in My Assets (/pesanan), ready for unlimited re-downloads.',
+            models: [],
+            actions: [
+                { label: isId ? 'Buka Aset Saya' : 'Open My Assets', href: '/pesanan' },
+                { label: isId ? 'Pengaturan Profil' : 'Profile Settings', href: '/profil' },
+            ],
+        };
+    }
+
+    if (/lupa\s*(password|sandi|kata\s*sandi)|reset\s*(password|sandi)/i.test(q)) {
+        return {
+            text: isId
+                ? 'Jika lupa kata sandi, buka halaman Lupa Kata Sandi, masukkan email akun Anda, lalu klik tautan reset yang dikirim otomatis ke inbox Gmail Anda.'
+                : 'Use the Forgot Password page with your registered email to receive a secure password reset link.',
+            models: [],
+            actions: [
+                { label: isId ? 'Reset Kata Sandi' : 'Reset Password', href: '/forgot-password' },
+            ],
+        };
+    }
+
+    if (/google|daftar|register|login|masuk|akun/i.test(q)) {
+        return {
+            text: isId
+                ? 'Anda bisa daftar/masuk pakai email biasa atau 1 klik dengan Google. Saat daftar baru dengan Google, cukup lengkapi nomor WhatsApp & tanggal lahir sekali saja, dan Anda bisa ubah profil kapan saja di /profil.'
+                : 'You can sign up/in with email or 1-click Google Sign-In, then manage your account anytime at /profil.',
+            models: [],
+            actions: [
+                { label: isId ? 'Masuk' : 'Sign In', href: '/login?fresh=1' },
+                { label: isId ? 'Daftar Akun' : 'Register', href: '/register' },
+            ],
+        };
+    }
+
+    // 4. Catalog Stats & Categories List
+    if (/kategori|category|categories|ada\s*berapa|total\s*(model|aset)|jumlah\s*(model|aset)/i.test(q)) {
+        const cats = Array.from(
+            new Set(catalogModels.map((m) => m.category).filter(Boolean)),
+        ).sort();
+        const freeCount = catalogModels.filter((m) => m.tier === 'free').length;
+        const paidCount = catalogModels.length - freeCount;
+        return {
+            text: isId
+                ? `Saat ini tersedia ${catalogModels.length} aset 3D (${freeCount} gratis, ${paidCount} berbayar) dalam ${cats.length} kategori:\n• ${cats.join('\n• ')}\nKetik nama kategori atau jenis model yang Anda cari!`
+                : `We currently have ${catalogModels.length} 3D assets (${freeCount} free, ${paidCount} premium) across ${cats.length} categories:\n• ${cats.join('\n• ')}`,
+            models: [],
+            suggestions: cats.slice(0, 4),
+        };
+    }
+
+    // 5. Budget / Price Filter
+    const maxBudget = parseBudgetRupiah(q);
+    if (maxBudget !== null) {
+        const affordable = catalogModels
+            .filter((m) => Number(m.price_value ?? 0) <= maxBudget)
+            .sort((a, b) => Number(b.price_value ?? 0) - Number(a.price_value ?? 0))
+            .slice(0, 4);
+        return {
+            text: isId
+                ? affordable.length > 0
+                    ? `Ini aset 3D dengan harga ≤ Rp ${Math.round(maxBudget).toLocaleString('id-ID')}:`
+                    : `Belum ada aset di bawah Rp ${Math.round(maxBudget).toLocaleString('id-ID')}.`
+                : affordable.length > 0
+                  ? `Here are 3D assets priced at or under Rp ${Math.round(maxBudget).toLocaleString('id-ID')}:`
+                  : `No assets found under Rp ${Math.round(maxBudget).toLocaleString('id-ID')}.`,
+            models: affordable,
+        };
+    }
+
+    // 6. Premium / Paid Assets
+    if (/(berbayar|premium|termahal|mahal)/i.test(q) && !/gratis|free/i.test(q)) {
+        const paidItems = catalogModels
+            .filter((m) => m.tier !== 'free' && Number(m.price_value ?? 0) > 0)
+            .slice(0, 4);
+        return {
+            text: isId
+                ? paidItems.length > 0
+                    ? 'Berikut aset 3D premium / berbayar di katalog saat ini:'
+                    : 'Saat ini seluruh aset di katalog sedang berstatus Gratis! Anda bisa langsung klaim dan unduh.'
+                : paidItems.length > 0
+                  ? 'Here are our premium 3D assets:'
+                  : 'All assets in the catalog are currently Free to claim and download!',
+            models: paidItems.length > 0 ? paidItems : catalogModels.slice(0, 3),
+        };
+    }
+
+    // 7. Free Assets
+    if (/gratis|free/i.test(q) && !/bayar|harga|mahal/i.test(q)) {
+        const freeItems = catalogModels
+            .filter((m) => m.tier === 'free')
+            .slice(0, 4);
+        return {
+            text: isId
+                ? `Ada ${catalogModels.filter((m) => m.tier === 'free').length} aset 3D gratis siap diunduh! Ini beberapa rekomendasinya:`
+                : `We have ${catalogModels.filter((m) => m.tier === 'free').length} free 3D assets ready to download:`,
+            models: freeItems,
+            suggestions: isId
+                ? ['Bedanya .blend & .glb?', 'Cara unduh tekstur PBR', 'Rekomendasi populer']
+                : ['.blend vs .glb?', 'How to get PBR textures?', 'Popular models'],
+        };
+    }
+
+    // 8. Popular / Top Rated
+    if (/populer|trending|terbaik|best|bagus|terlaris|rating/i.test(q)) {
+        const popular = [...catalogModels]
+            .sort((a, b) => {
+                const aScore = (Number(a.downloads_count) || 0) * 2 + (Number(a.ratingAvg) || 0);
+                const bScore = (Number(b.downloads_count) || 0) * 2 + (Number(b.ratingAvg) || 0);
+                return bScore - aScore;
+            })
+            .slice(0, 4);
+        return {
+            text: isId
+                ? 'Berikut aset 3D terpopuler & rekomendasi utama di ThreeDimensions:'
+                : 'Here are the top recommended 3D assets on ThreeDimensions:',
             models: popular,
         };
     }
 
+    // 9. Software Compatibility (Unity, Unreal, Blender, Maya, 3D Print, Web)
+    if (/unity|unreal|ue5|ue4|maya|cinema\s*4d|c4d|3d\s*print|cetak\s*3d|three\.?js|webgl/i.test(q)) {
+        return {
+            text: isId
+                ? 'Rekomendasi format sesuai software Anda:\n• Blender → pakai .blend (native lengkap) atau .glb\n• Unity / Unreal Engine / Maya / C4D → pakai .fbx atau .obj + folder Tekstur PBR\n• Web / Three.js / AR → pakai .glb / .gltf\n• 3D Printing → pakai .stl'
+                : 'Recommended formats by software:\n• Blender → .blend or .glb\n• Unity / Unreal / Maya / C4D → .fbx or .obj + PBR textures\n• Web / Three.js / AR → .glb / .gltf\n• 3D Printing → .stl',
+            models: [],
+            suggestions: isId
+                ? ['Cara unduh tekstur PBR', 'Cari aset gratis']
+                : ['PBR texture folder', 'Find free assets'],
+        };
+    }
+
+    // 10. PBR Textures & ZIP Folder Structure
+    if (/tekstur|texture|pbr|basecolor|normal\s*map|orm|zip|folder/i.test(q)) {
+        return {
+            text: isId
+                ? 'Folder tekstur PBR (BaseColor, Normal, ORM) disimpan terpisah agar katalog cepat dibuka. Setelah akses unduhan aktif (gratis/lunas), Anda bisa klik "Unduh Folder Tekstur (.zip)" atau "Unduh Semua Folder (.zip)" di halaman unduh aset.'
+                : 'PBR texture maps (BaseColor, Normal, ORM) are neatly packaged in separate folders and available via "Download Texture Folder (.zip)" or "Download Full Package (.zip)" once unlocked.',
+            models: [],
+        };
+    }
+
+    // 11. Format Guide (with optional matching models)
     if (/format|blend|glb|gltf|fbx|obj|stl|png/i.test(q)) {
+        const formatToken = q.match(/\b(blend|glb|gltf|fbx|obj|stl)\b/i)?.[1]?.toLowerCase();
+        const formatMatches = formatToken
+            ? catalogModels
+                  .filter((m) =>
+                      (Array.isArray(m.formats_list) ? m.formats_list : [m.formatExt])
+                          .some((f) => String(f || '').toLowerCase().includes(formatToken)),
+                  )
+                  .slice(0, 3)
+            : [];
         return {
             text: isId
-                ? 'Ringkasan format di ThreeDimensions:\n• .blend — File sumber asli Blender (editable penuh)\n• .glb / .gltf — Siap web, Three.js, & AR\n• .fbx / .obj — Cocok untuk Unity, Unreal Engine, & software 3D\n• .stl — Siap cetak 3D printing\n• .png — Tekstur PBR & preview material'
-                : 'Supported formats on ThreeDimensions:\n• .blend — Native editable Blender source\n• .glb / .gltf — Web & Three.js ready\n• .fbx / .obj — Unity & Unreal Engine ready\n• .stl — 3D printing ready\n• .png — PBR textures & previews',
-            models: [],
+                ? 'Ringkasan format di ThreeDimensions:\n• .blend — File sumber asli Blender (editable penuh)\n• .glb / .gltf — Ringan untuk Web, Three.js & AR\n• .fbx / .obj — Cocok untuk Unity, Unreal Engine & Maya\n• .stl — Siap 3D printing\n• Tekstur PBR & Lisensi tersedia dalam arsip .zip.'
+                : 'Supported formats on ThreeDimensions:\n• .blend — Native editable Blender source\n• .glb / .gltf — Web, Three.js & AR ready\n• .fbx / .obj — Unity, Unreal Engine & Maya ready\n• .stl — 3D printing ready',
+            models: formatMatches,
         };
     }
 
-    if (/bayar|qris|gopay|ovo|dana|kartu|checkout|beli|unduh|download/i.test(q)) {
+    // 12. Payment, ZannPay, Pending, Invoice, Gmail Receipt
+    if (/bayar|qris|va\b|virtual\s*account|bca|bri|bni|mandiri|gopay|ovo|dana|shopeepay|alfamart|indomaret|zannpay|checkout|pending|belum\s*lunas|invoice|bukti|gmail/i.test(q)) {
         return {
             text: isId
-                ? 'Pembayaran mendukung QRIS, Kartu Kredit/Debit (Visa/Mastercard/JCB), dan E-Wallet (GoPay, OVO, DANA, ShopeePay). Untuk aset multi-file, Anda bisa beli satuan per file atau paket lengkap (.zip).'
-                : 'We support QRIS, Credit/Debit Cards, and E-Wallets. For multi-file assets, you can purchase individual formats or the full .zip bundle.',
+                ? 'Pembayaran diproses otomatis via ZannPay:\n• QRIS (semua e-wallet & m-banking)\n• E-Wallet (GoPay, OVO, DANA, ShopeePay, LinkAja)\n• Virtual Account (BCA, BRI, BNI, Mandiri, BSI, Permata, CIMB, Danamon)\n• Gerai Retail (Alfamart & Indomaret)\n\nSudah bayar tapi status belum berubah? Klik "Refresh Status Pembayaran" di halaman checkout. Bukti bayar juga otomatis terkirim ke Gmail Anda.'
+                : 'Payments are processed automatically via ZannPay (QRIS, E-Wallets, 8 Bank Virtual Accounts, and Alfamart/Indomaret). If your status has not updated yet, click "Refresh Payment Status" on checkout. Receipts are emailed automatically.',
             models: [],
+            actions: [
+                { label: isId ? 'Cek Aset Saya' : 'Check My Assets', href: '/pesanan' },
+                { label: isId ? 'Bantuan & FAQ' : 'Help & FAQ', href: '/bantuan' },
+            ],
         };
     }
 
-    if (/lisensi|license|komersial|commercial/i.test(q)) {
+    // 13. License / Commercial Use
+    if (/lisensi|license|komersial|commercial|hak\s*cipta|jual\s*ulang|klien|client/i.test(q)) {
         return {
             text: isId
-                ? 'Sebagian besar aset menggunakan lisensi Royalty-Free Commercial (bisa dipakai untuk game, iklan, maupun proyek klien). Cek tab "Paket & Lisensi" di halaman detail aset.'
-                : 'Most assets include a Royalty-Free Commercial license for games, renders, and client work.',
+                ? 'Aset ThreeDimensions menggunakan lisensi Royalty-Free Commercial:\n• Boleh dipakai untuk proyek personal, game, arsitektur, iklan, maupun klien.\n• Dilarang menjual ulang atau mendistribusikan file mentahnya sebagai aset terpisah.'
+                : 'Assets include a Royalty-Free Commercial license for games, renders, commercials, and client projects. Reselling or redistributing raw 3D files is prohibited.',
             models: [],
+            actions: [
+                { label: isId ? 'Baca Syarat & Lisensi' : 'Read Terms & License', href: '/syarat-ketentuan' },
+            ],
         };
     }
 
-    // Fuzzy search against actual catalog models
-    const matches = catalogModels
-        .map((item) => ({
-            item,
-            score: scoreFuzzyMatch(q, item.title, item.category, item.formatExt),
-        }))
-        .filter((entry) => entry.score > 0)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 3)
-        .map((entry) => entry.item);
-
+    // 14. Smart Synonym + Fuzzy Catalog Search
+    const matches = searchCatalogSmart(rawText, catalogModels);
     if (matches.length > 0) {
         return {
             text: isId
-                ? `Saya menemukan ${matches.length} aset 3D yang cocok dengan "${rawText.trim()}":`
+                ? `Saya menemukan ${matches.length} aset 3D yang paling cocok dengan "${rawText.trim()}":`
                 : `I found ${matches.length} 3D asset(s) matching "${rawText.trim()}":`,
             models: matches,
+            suggestions: isId
+                ? ['Cari aset gratis', 'Format yang didukung', 'Cara bayar QRIS']
+                : ['Find free assets', 'Supported formats', 'How to pay?'],
         };
     }
 
+    // 15. Smart Fallback with Real Examples from Catalog
+    const sampleNames = catalogModels
+        .slice(0, 3)
+        .map((m) => `"${m.title}"`)
+        .join(', ');
     return {
         text: isId
-            ? 'Coba ketik nama aset (mis. "laptop", "karakter", "pedang"), tanya tentang format (.blend, .glb, .fbx), atau cara pembayaran QRIS.'
-            : 'Try searching an asset name (e.g. "laptop", "character"), ask about formats (.blend, .glb), or payment methods.',
+            ? `Maaf, saya belum menemukan aset yang cocok dengan "${rawText.trim()}".\nCoba ketik kata kunci seperti "rumah", "jaket", "sepatu boots", "tas", atau judul seperti ${sampleNames || '"Modern Tropical House"'}. Bisa juga tanya soal format, tekstur PBR, pembayaran ZannPay, atau lisensi.`
+            : `I could not find an exact match for "${rawText.trim()}". Try keywords like "house", "jacket", "boots", "backpack", or ask about 3D formats, PBR textures, payments, or licensing.`,
         models: [],
+        suggestions: isId
+            ? ['Kategori apa saja?', 'Cari aset gratis', 'Hubungi CS / WA']
+            : ['List categories', 'Find free assets', 'Contact support'],
     };
 }
 
@@ -372,12 +645,14 @@ export default function ThreeDChatbot({
                 id: `b-${Date.now() + 1}`,
                 sender: 'bot',
                 text: reply.text,
-                models: reply.models,
+                models: reply.models || [],
+                actions: reply.actions || [],
+                suggestions: reply.suggestions || [],
             };
             setIsTyping(false);
             setMessages((prev) => [...prev, botMsg]);
             typingTimerRef.current = null;
-        }, 650);
+        }, 420);
     };
 
     const handleSubmit = (event) => {
@@ -385,7 +660,13 @@ export default function ThreeDChatbot({
         sendMessage(inputValue);
     };
 
-    const quickPrompts = lang === 'id' ? QUICK_PROMPTS_ID : QUICK_PROMPTS_EN;
+    const lastBotSuggestions = [...messages]
+        .reverse()
+        .find((m) => m.sender === 'bot' && m.suggestions?.length > 0)
+        ?.suggestions;
+    const quickPrompts =
+        lastBotSuggestions ||
+        (lang === 'id' ? QUICK_PROMPTS_ID : QUICK_PROMPTS_EN);
     const launcherPosClass = liftOnMobile
         ? 'bottom-[138px] right-3.5 sm:bottom-6 sm:right-6'
         : 'bottom-5 right-4 sm:bottom-6 sm:right-6';
@@ -564,6 +845,33 @@ export default function ThreeDChatbot({
                             ) : (
                                 <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-td-blue-bright px-3.5 py-2.5 text-xs leading-relaxed font-medium whitespace-pre-line text-td-canvas">
                                     {msg.text}
+                                </div>
+                            )}
+
+                            {msg.actions?.length > 0 && (
+                                <div className="mt-2 flex flex-wrap gap-1.5 pl-9">
+                                    {msg.actions.map((act) =>
+                                        act.external ? (
+                                            <a
+                                                key={act.label}
+                                                href={act.href}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-flex h-8 items-center rounded-lg border border-td-blue/40 bg-[#EEF5FC] px-3 text-[11px] font-bold text-td-blue transition-colors hover:bg-td-blue hover:text-white dark:border-td-blue-bright/40 dark:bg-td-blue/20 dark:text-td-blue-bright"
+                                            >
+                                                {act.label} &rarr;
+                                            </a>
+                                        ) : (
+                                            <Link
+                                                key={act.label}
+                                                href={act.href}
+                                                onClick={closeChat}
+                                                className="inline-flex h-8 items-center rounded-lg border border-td-blue/40 bg-[#EEF5FC] px-3 text-[11px] font-bold text-td-blue transition-colors hover:bg-td-blue hover:text-white dark:border-td-blue-bright/40 dark:bg-td-blue/20 dark:text-td-blue-bright"
+                                            >
+                                                {act.label} &rarr;
+                                            </Link>
+                                        ),
+                                    )}
                                 </div>
                             )}
 
