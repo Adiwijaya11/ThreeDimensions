@@ -146,9 +146,9 @@ export default function ModelCard({
             : 'Add to cart';
 
     return (
-        <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#DCE4F0] bg-white transition-all duration-200 ease-out hover:-translate-y-1 hover:border-td-blue/60 hover:shadow-[0_12px_28px_-10px_rgba(24,28,36,0.14)] active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-td-surface dark:bg-td-recessed dark:hover:border-td-blue-bright/60 dark:hover:shadow-[0_14px_32px_-10px_rgba(0,0,0,0.45)]">
+        <article className="group relative flex flex-col overflow-hidden rounded-none border border-[#DCE4F0] bg-white transition-all duration-200 ease-out hover:-translate-y-1 hover:border-td-blue/60 hover:shadow-[0_12px_28px_-10px_rgba(24,28,36,0.14)] active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-td-surface dark:bg-td-recessed dark:hover:border-td-blue-bright/60 dark:hover:shadow-[0_14px_32px_-10px_rgba(0,0,0,0.45)]">
             {/* 3D Preview Frame */}
-            <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[#DCE4F0] bg-[#EDF2F8] transition-colors duration-200 group-hover:bg-[#E7EEF7] dark:border-td-surface dark:bg-td-canvas dark:group-hover:bg-[#151920]">
+            <div className="relative aspect-square w-full overflow-hidden border-b border-[#DCE4F0] bg-[#EDF2F8] transition-colors duration-200 group-hover:bg-[#E7EEF7] dark:border-td-surface dark:bg-td-canvas dark:group-hover:bg-[#151920]">
                 {model.previewImage ? (
                     <img
                         src={model.previewImage}
@@ -190,7 +190,7 @@ export default function ModelCard({
 
                 {/* Top badges row: asset package/3D badge on left, tier/price on right */}
                 <div className="pointer-events-none absolute inset-x-2 top-2 z-10 flex items-center justify-between gap-1.5 sm:inset-x-3 sm:top-3">
-                    <span className="inline-flex items-center gap-1 truncate rounded-md border border-[#DCE4F0] bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-td-canvas backdrop-blur-xs sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-[11px] dark:border-td-steel/60 dark:bg-td-surface/90 dark:text-td-ink">
+                    <span className="inline-flex items-center gap-1 truncate rounded-none border border-[#DCE4F0] bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-td-canvas backdrop-blur-xs sm:px-2.5 sm:py-1 sm:text-[11px] dark:border-td-steel/60 dark:bg-td-surface/90 dark:text-td-ink">
                         <svg
                             width="11"
                             height="11"
@@ -243,7 +243,7 @@ export default function ModelCard({
                     </span>
 
                     <span
-                        className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-[11px] ${
+                        className={`shrink-0 rounded-none px-1.5 py-0.5 text-[10px] font-bold sm:px-2.5 sm:py-1 sm:text-[11px] ${
                             isFree
                                 ? 'border border-[#DCE4F0] bg-white/90 text-td-canvas dark:border-td-steel/60 dark:bg-td-surface/90 dark:text-td-ink'
                                 : 'bg-td-blue-bright text-td-canvas'
@@ -261,7 +261,7 @@ export default function ModelCard({
                 <div className="pointer-events-none absolute inset-x-0 bottom-2.5 z-10 hidden justify-center sm:flex">
                     <Link
                         href={`/models/${model.id}`}
-                        className="pointer-events-auto inline-flex translate-y-2 cursor-pointer items-center gap-1.5 rounded-full border border-[#C5D3E6] bg-white/95 px-3.5 py-1.5 text-[11px] font-semibold text-td-canvas opacity-0 shadow-sm backdrop-blur-xs transition-all duration-200 ease-out group-hover:translate-y-0 group-hover:opacity-100 hover:border-td-blue hover:text-td-blue dark:border-td-steel dark:bg-td-surface/95 dark:text-td-ink dark:hover:border-td-blue-bright dark:hover:text-td-blue-bright"
+                        className="pointer-events-auto inline-flex translate-y-2 cursor-pointer items-center gap-1.5 rounded-none border border-[#C5D3E6] bg-white/95 px-3.5 py-1.5 text-[11px] font-semibold text-td-canvas opacity-0 shadow-sm backdrop-blur-xs transition-all duration-200 ease-out group-hover:translate-y-0 group-hover:opacity-100 hover:border-td-blue hover:text-td-blue dark:border-td-steel dark:bg-td-surface/95 dark:text-td-ink dark:hover:border-td-blue-bright dark:hover:text-td-blue-bright"
                     >
                         <span>
                             {lang === 'id' ? 'Lihat Cepat' : 'Quick View'}
@@ -326,13 +326,13 @@ export default function ModelCard({
                             {visibleFormats.map((fmt) => (
                                 <span
                                     key={fmt}
-                                    className="rounded-md border border-[#E2E8F0] bg-[#F4F7FB] px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-td-steel uppercase sm:text-[10px] dark:border-td-surface dark:bg-td-canvas/70 dark:text-td-text-soft"
+                                    className="rounded-none border border-[#E2E8F0] bg-[#F4F7FB] px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-td-steel uppercase sm:text-[10px] dark:border-td-surface dark:bg-td-canvas/70 dark:text-td-text-soft"
                                 >
                                     {fmt}
                                 </span>
                             ))}
                             {extraFormatsCount > 0 && (
-                                <span className="rounded-md border border-[#E2E8F0] bg-[#F4F7FB] px-1.5 py-0.5 text-[9px] font-bold text-td-blue sm:text-[10px] dark:border-td-surface dark:bg-td-canvas/70 dark:text-td-blue-bright">
+                                <span className="rounded-none border border-[#E2E8F0] bg-[#F4F7FB] px-1.5 py-0.5 text-[9px] font-bold text-td-blue sm:text-[10px] dark:border-td-surface dark:bg-td-canvas/70 dark:text-td-blue-bright">
                                     +{extraFormatsCount}
                                 </span>
                             )}
@@ -360,7 +360,7 @@ export default function ModelCard({
                             title={cartTitle}
                             aria-label={cartTitle}
                             aria-pressed={loggedIn ? inCart : undefined}
-                            className={`relative inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border transition-all duration-200 active:scale-95 sm:h-9 sm:w-9 ${
+                            className={`relative inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-none border transition-all duration-200 active:scale-95 sm:h-9 sm:w-9 ${
                                 inCart
                                     ? 'border-emerald-500/70 bg-emerald-50 text-emerald-600 dark:border-emerald-400/60 dark:bg-emerald-500/15 dark:text-emerald-400'
                                     : 'border-[#C5D3E6] bg-[#F4F7FB] text-td-steel hover:border-td-blue hover:text-td-blue dark:border-td-steel dark:bg-td-surface dark:text-td-text dark:hover:border-td-blue-bright dark:hover:text-td-blue-bright'
@@ -372,7 +372,7 @@ export default function ModelCard({
 
                         <Link
                             href={`/models/${model.id}`}
-                            className="inline-flex h-7 cursor-pointer items-center rounded-lg border border-[#C5D3E6] bg-[#F4F7FB] px-2 text-[11px] font-semibold text-td-canvas transition-all duration-200 group-hover:border-td-blue/50 hover:border-td-blue-bright hover:bg-td-blue-bright hover:text-td-canvas active:scale-95 sm:h-9 sm:px-3 sm:text-xs dark:border-td-steel dark:bg-td-surface dark:text-td-ink dark:group-hover:border-td-blue-bright/50 dark:hover:border-td-blue-bright dark:hover:bg-td-blue-bright dark:hover:text-td-canvas"
+                            className="inline-flex h-7 cursor-pointer items-center rounded-none border border-[#C5D3E6] bg-[#F4F7FB] px-2 text-[11px] font-semibold text-td-canvas transition-all duration-200 group-hover:border-td-blue/50 hover:border-td-blue-bright hover:bg-td-blue-bright hover:text-td-canvas active:scale-95 sm:h-9 sm:px-3 sm:text-xs dark:border-td-steel dark:bg-td-surface dark:text-td-ink dark:group-hover:border-td-blue-bright/50 dark:hover:border-td-blue-bright dark:hover:bg-td-blue-bright dark:hover:text-td-canvas"
                         >
                             {lang === 'id' ? 'Detail' : 'Details'}
                         </Link>

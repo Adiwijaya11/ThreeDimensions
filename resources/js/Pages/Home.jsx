@@ -481,7 +481,7 @@ export default function Home({
                                     {Array.from({ length: 5 }).map((_, idx) => (
                                         <div
                                             key={idx}
-                                            className="aspect-[4/4.6] animate-pulse rounded-2xl border border-[#DCE4F0] bg-[#F1F5FA] dark:border-td-surface dark:bg-td-recessed"
+                                            className="aspect-[4/5] animate-pulse rounded-none border border-[#DCE4F0] bg-[#F1F5FA] dark:border-td-surface dark:bg-td-recessed"
                                         />
                                     ))}
                                 </div>
