@@ -270,6 +270,25 @@ class ThreeDModelController extends Controller
         $payload['owns_full_bundle'] = $ownsFullBundle;
         $payload['owned_file_ids'] = array_values(array_unique($ownedFileIds));
 
+        $canPreviewOwnedPaid = $ownsFullBundle
+            || count($ownedFileIds) > 0
+            || ($request->user()?->isSuperadmin() ?? false);
+
+        if ($canPreviewOwnedPaid && empty($payload['previewGlbUrl'])) {
+            $previewRoute = '/models/'.$model->slug.'/preview-glb';
+            $payload['glb_url'] = $previewRoute;
+            $payload['previewGlbUrl'] = $previewRoute;
+            if (is_array($payload['files'] ?? null)) {
+                $payload['files'] = array_map(static function (array $f) use ($previewRoute, $ownsFullBundle, $ownedFileIds, $request): array {
+                    if ($ownsFullBundle || ($request->user()?->isSuperadmin() ?? false) || in_array($f['id'] ?? '', $ownedFileIds, true)) {
+                        $f['preview_glb_url'] = $previewRoute;
+                    }
+
+                    return $f;
+                }, $payload['files']);
+            }
+        }
+
         return response()
             ->json(['data' => $payload])
             ->header('Cache-Control', 'private, no-cache');

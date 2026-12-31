@@ -122,6 +122,7 @@ export default function ModelDetail({ modelId }) {
         selectedFile?.preview_glb_url ||
         model.previewGlbUrl ||
         model.glb_url;
+    const canPreview3D = Boolean(activePreviewGlbUrl);
     const activePreviewImage =
         selectedFile?.ext === 'png' && selectedFile?.url
             ? selectedFile.url
@@ -353,6 +354,9 @@ export default function ModelDetail({ modelId }) {
     };
 
     const handleToggleThreePreview = () => {
+        if (!canPreview3D) {
+            return;
+        }
         if (closeThreeTimerRef.current) {
             clearTimeout(closeThreeTimerRef.current);
             closeThreeTimerRef.current = null;
@@ -700,14 +704,16 @@ export default function ModelDetail({ modelId }) {
                                 {/* Static Preview Layer (smoothly cross-fades with 3D viewport) */}
                                 <div
                                     onClick={() => {
-                                        if (!showThreePreview) {
+                                        if (canPreview3D && !showThreePreview) {
                                             handleToggleThreePreview();
                                         }
                                     }}
                                     className={`absolute inset-0 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                                         showThreePreview && isThreeReady
                                             ? 'pointer-events-none scale-[0.985] opacity-0'
-                                            : 'cursor-pointer scale-100 opacity-100'
+                                            : canPreview3D
+                                              ? 'cursor-pointer scale-100 opacity-100'
+                                              : 'scale-100 opacity-100'
                                     }`}
                                 >
                                     {activePreviewImage ? (
@@ -783,8 +789,8 @@ export default function ModelDetail({ modelId }) {
                                     )}
                                 </div>
 
-                                {/* Lazy Three.js Canvas Layer (mounted only on demand, fades & scales smoothly) */}
-                                {hasThreeMounted && (
+                                {/* Lazy Three.js Canvas Layer (mounted only when real GLB URL exists) */}
+                                {hasThreeMounted && canPreview3D && (
                                     <div
                                         className={`absolute inset-0 z-10 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                                             showThreePreview && isThreeReady
@@ -835,45 +841,53 @@ export default function ModelDetail({ modelId }) {
 
                                 {/* Bottom Viewport Mode Switcher + On-Demand 3D Toggle */}
                                 <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-wrap items-center justify-between gap-2 sm:inset-x-4 sm:bottom-4">
-                                    <button
-                                        type="button"
-                                        onClick={handleToggleThreePreview}
-                                        className={`pointer-events-auto inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold shadow-sm backdrop-blur-xs transition-all duration-300 active:scale-95 sm:h-9 sm:px-3.5 sm:text-xs ${
-                                            showThreePreview
-                                                ? 'border-td-blue-bright bg-td-blue-bright text-td-canvas hover:bg-[#5BA3E0]'
-                                                : 'border-[#DCE4F0] bg-white/95 text-td-canvas hover:border-td-blue hover:text-td-blue dark:border-td-steel/70 dark:bg-td-surface/95 dark:text-td-ink dark:hover:border-td-blue-bright dark:hover:text-td-blue-bright'
-                                        }`}
-                                    >
-                                        <svg
-                                            width="14"
-                                            height="14"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            aria-hidden="true"
+                                    {canPreview3D ? (
+                                        <button
+                                            type="button"
+                                            onClick={handleToggleThreePreview}
+                                            className={`pointer-events-auto inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold shadow-sm backdrop-blur-xs transition-all duration-300 active:scale-95 sm:h-9 sm:px-3.5 sm:text-xs ${
+                                                showThreePreview
+                                                    ? 'border-td-blue-bright bg-td-blue-bright text-td-canvas hover:bg-[#5BA3E0]'
+                                                    : 'border-[#DCE4F0] bg-white/95 text-td-canvas hover:border-td-blue hover:text-td-blue dark:border-td-steel/70 dark:bg-td-surface/95 dark:text-td-ink dark:hover:border-td-blue-bright dark:hover:text-td-blue-bright'
+                                            }`}
                                         >
-                                            <polygon
-                                                points="12,3 20.5,7.8 20.5,16.2 12,21 3.5,16.2 3.5,7.8"
-                                                stroke="currentColor"
-                                                strokeWidth="1.8"
-                                                strokeLinejoin="round"
-                                            />
-                                            <path
-                                                d="M3.5 7.8L12 12.5L20.5 7.8M12 12.5V21"
-                                                stroke="currentColor"
-                                                strokeWidth="1.8"
-                                                strokeLinejoin="round"
-                                            />
-                                        </svg>
-                                        <span>
-                                            {showThreePreview
-                                                ? lang === 'id'
-                                                    ? 'Tutup 3D'
-                                                    : 'Close 3D'
-                                                : lang === 'id'
-                                                  ? 'Buka Preview 3D'
-                                                  : 'Open 3D Preview'}
+                                            <svg
+                                                width="14"
+                                                height="14"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                aria-hidden="true"
+                                            >
+                                                <polygon
+                                                    points="12,3 20.5,7.8 20.5,16.2 12,21 3.5,16.2 3.5,7.8"
+                                                    stroke="currentColor"
+                                                    strokeWidth="1.8"
+                                                    strokeLinejoin="round"
+                                                />
+                                                <path
+                                                    d="M3.5 7.8L12 12.5L20.5 7.8M12 12.5V21"
+                                                    stroke="currentColor"
+                                                    strokeWidth="1.8"
+                                                    strokeLinejoin="round"
+                                                />
+                                            </svg>
+                                            <span>
+                                                {showThreePreview
+                                                    ? lang === 'id'
+                                                        ? 'Tutup 3D'
+                                                        : 'Close 3D'
+                                                    : lang === 'id'
+                                                      ? 'Buka Preview 3D'
+                                                      : 'Open 3D Preview'}
+                                            </span>
+                                        </button>
+                                    ) : (
+                                        <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#DCE4F0] bg-white/90 px-3 text-[11px] font-semibold text-td-steel backdrop-blur-xs sm:h-9 sm:px-3.5 sm:text-xs dark:border-td-steel/60 dark:bg-td-surface/90 dark:text-td-text-soft">
+                                            {lang === 'id'
+                                                ? 'Preview 3D Terkunci · Tersedia Setelah Pembelian'
+                                                : '3D Preview Locked · Available After Purchase'}
                                         </span>
-                                    </button>
+                                    )}
 
                                     {showThreePreview && (
                                         <div
