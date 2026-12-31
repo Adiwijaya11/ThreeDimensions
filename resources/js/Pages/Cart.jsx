@@ -280,7 +280,9 @@ export default function Cart() {
     return (
         <div className="flex min-h-dvh flex-col bg-[#F8FAFD] text-td-canvas transition-colors duration-300 dark:bg-td-canvas dark:text-td-ink">
             <Head
-                title={`${lang === 'id' ? 'Keranjang Belanja' : 'Shopping Cart'} | ThreeDimensions`}
+                title={
+                    lang === 'id' ? 'Keranjang Belanja' : 'Shopping Cart'
+                }
             />
 
             <Navbar

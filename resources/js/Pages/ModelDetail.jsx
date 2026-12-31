@@ -583,7 +583,7 @@ export default function ModelDetail({ modelId }) {
 
     return (
         <div className="min-h-dvh bg-white pb-28 text-td-canvas transition-colors duration-300 sm:pb-0 dark:bg-td-canvas dark:text-td-ink">
-            <Head title={`${model.title} | ThreeDimensions`} />
+            <Head title={model.title} />
 
             <Navbar
                 tierFilter="all"
@@ -673,7 +673,7 @@ export default function ModelDetail({ modelId }) {
                 <div className="mt-5 grid grid-cols-1 gap-6 lg:mt-7 lg:grid-cols-12 lg:gap-8">
                     {/* Left Column: 3D Preview Stage + Specs + Description */}
                     <div className="space-y-5 lg:col-span-7 lg:space-y-6">
-                        <div className="overflow-hidden rounded-2xl border border-[#DCE4F0] bg-[#EDF2F8] dark:border-td-surface dark:bg-td-recessed">
+                        <div className="overflow-hidden rounded-none border border-[#DCE4F0] bg-[#EDF2F8] dark:border-td-surface dark:bg-td-recessed">
                             <div className="relative aspect-[4/3] w-full sm:aspect-[16/10]">
                                 {/* Top Badges */}
                                 <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-center justify-between gap-2 sm:inset-x-4 sm:top-4">
@@ -725,7 +725,7 @@ export default function ModelDetail({ modelId }) {
                                     ) : (
                                         <div className="relative flex h-full w-full flex-col items-center justify-center p-6 text-center">
                                             <div
-                                                className={`flex h-16 w-16 items-center justify-center rounded-2xl border border-dashed transition-colors sm:h-20 sm:w-20 ${
+                                                className={`flex h-16 w-16 items-center justify-center rounded-none border border-dashed transition-colors sm:h-20 sm:w-20 ${
                                                     viewMode === 'clay'
                                                         ? 'border-td-steel/60 bg-white/60 text-td-slate-mid dark:bg-td-surface/60 dark:text-td-ink'
                                                         : 'border-[#B7C6DA] text-td-steel dark:border-td-steel dark:text-td-text-soft'
@@ -916,7 +916,7 @@ export default function ModelDetail({ modelId }) {
 
                         {/* 4-Card Technical Specs */}
                         {hasMultipleFiles && (
-                            <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#DCE4F0] bg-[#F7FAFE] px-3.5 py-2.5 dark:border-td-surface dark:bg-td-recessed">
+                            <div className="flex flex-wrap items-center gap-2 rounded-none border border-[#DCE4F0] bg-[#F7FAFE] px-3.5 py-2.5 dark:border-td-surface dark:bg-td-recessed">
                                 <span className="text-[11px] font-semibold text-td-steel dark:text-td-text-soft">
                                     {lang === 'id'
                                         ? 'Pindah Preview File:'
@@ -974,7 +974,7 @@ export default function ModelDetail({ modelId }) {
                         {/* Tabbed Asset Information Card */}
                         <section
                             aria-labelledby="model-desc-heading"
-                            className="overflow-hidden rounded-2xl border border-[#DCE4F0] bg-white dark:border-td-surface dark:bg-td-recessed"
+                            className="overflow-hidden rounded-none border border-[#DCE4F0] bg-white dark:border-td-surface dark:bg-td-recessed"
                         >
                             <div
                                 role="tablist"
@@ -1279,7 +1279,7 @@ export default function ModelDetail({ modelId }) {
                         {/* Rating Bintang Section */}
                         <section
                             id="model-ratings"
-                            className="mt-5 rounded-2xl border border-[#DCE4F0] bg-white p-5 shadow-xs sm:p-6 dark:border-td-surface dark:bg-td-recessed"
+                            className="mt-5 rounded-none border border-[#DCE4F0] bg-white p-5 shadow-xs sm:p-6 dark:border-td-surface dark:bg-td-recessed"
                         >
                             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDF2F8] pb-4 dark:border-td-surface">
                                 <div>
@@ -1542,7 +1542,7 @@ export default function ModelDetail({ modelId }) {
                     {/* Right Column: Sticky Summary, Actions, Creator, Included */}
                     <div className="lg:col-span-5">
                         <div className="space-y-5 lg:sticky lg:top-24">
-                            <div className="rounded-2xl border border-[#DCE4F0] bg-white p-5 shadow-xs sm:p-6 dark:border-td-surface dark:bg-td-recessed">
+                            <div className="rounded-none border border-[#DCE4F0] bg-white p-5 shadow-xs sm:p-6 dark:border-td-surface dark:bg-td-recessed">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     {model.category ? (
                                         <span className="rounded-full bg-[#EEF5FC] px-3 py-1 text-[11px] font-semibold tracking-wide text-td-blue uppercase dark:bg-td-blue/20 dark:text-td-blue-bright">
@@ -2086,7 +2086,7 @@ export default function ModelDetail({ modelId }) {
 
             {/* Floating Mobile Bottom Action Dock */}
             <div className="pointer-events-none fixed inset-x-3 bottom-3 z-30 pb-[env(safe-area-inset-bottom)] sm:hidden">
-                <div className="pointer-events-auto mx-auto flex max-w-md flex-col gap-2.5 rounded-2xl border border-[#DCE4F0] bg-white/95 p-3 shadow-[0_14px_34px_-10px_rgba(24,28,36,0.22)] backdrop-blur-md dark:border-td-steel/60 dark:bg-td-recessed/95 dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.65)]">
+                <div className="pointer-events-auto mx-auto flex max-w-md flex-col gap-2.5 rounded-none border border-[#DCE4F0] bg-white/95 p-3 shadow-[0_14px_34px_-10px_rgba(24,28,36,0.22)] backdrop-blur-md dark:border-td-steel/60 dark:bg-td-recessed/95 dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.65)]">
                     <div className="flex items-baseline justify-between gap-2 px-0.5">
                         <p className="truncate font-display text-lg leading-none font-bold text-td-canvas dark:text-td-ink">
                             {isFree
@@ -2230,7 +2230,7 @@ export default function ModelDetail({ modelId }) {
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="detail-login-prompt-title"
-                        className={`w-full max-w-sm rounded-2xl border border-[#DCE4F0] bg-white p-5 text-td-canvas shadow-2xl sm:p-6 dark:border-td-steel dark:bg-td-surface dark:text-td-ink ${
+                        className={`w-full max-w-sm rounded-none border border-[#DCE4F0] bg-white p-5 text-td-canvas shadow-2xl sm:p-6 dark:border-td-steel dark:bg-td-surface dark:text-td-ink ${
                             isClosingLoginPrompt
                                 ? 'animate-sheet-down'
                                 : 'animate-sheet-rise'

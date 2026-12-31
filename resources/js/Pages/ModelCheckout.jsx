@@ -678,7 +678,7 @@ export default function ModelCheckout({
             }`}
         >
             <Head
-                title={`${isFree ? 'Unduh' : 'Pembayaran'} - ${model.title} | ThreeDimensions`}
+                title={`${isFree ? 'Unduh' : 'Pembayaran'} - ${model.title}`}
             />
 
             <Navbar
@@ -827,11 +827,11 @@ export default function ModelCheckout({
                         }`}
                     >
                         {canDownload ? (
-                            <section className="overflow-hidden rounded-2xl border border-[#DCE4F0] bg-white shadow-2xs dark:border-td-surface dark:bg-td-recessed">
+                            <section className="overflow-hidden rounded-none border border-[#DCE4F0] bg-white shadow-2xs dark:border-td-surface dark:bg-td-recessed">
                                 <div className="relative overflow-hidden border-b border-[#DCECE2] bg-gradient-to-r from-[#ECFDF3] via-[#F0FDF4] to-[#F8FAFD] px-5 py-5 sm:px-6 dark:border-[#1E3A2B] dark:from-[#0F291E] dark:via-[#12261D] dark:to-td-recessed">
                                     <div className="flex flex-wrap items-center justify-between gap-4">
                                         <div className="flex items-center gap-3.5">
-                                            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#16A34A] text-white shadow-sm ring-4 ring-[#16A34A]/15">
+                                            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-none bg-[#16A34A] text-white shadow-sm ring-4 ring-[#16A34A]/15">
                                                 <svg
                                                     width="24"
                                                     height="24"
@@ -1107,7 +1107,7 @@ export default function ModelCheckout({
                                 </div>
                             </section>
                         ) : isWaitingQris ? (
-                            <section className="overflow-hidden rounded-2xl border border-[#DCE4F0] bg-white shadow-2xs dark:border-td-surface dark:bg-td-recessed">
+                            <section className="overflow-hidden rounded-none border border-[#DCE4F0] bg-white shadow-2xs dark:border-td-surface dark:bg-td-recessed">
                                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDF2F8] px-4 py-3.5 sm:px-6 dark:border-td-surface">
                                     <div className="flex items-center gap-3">
                                         <span className="flex h-8 items-center rounded-lg bg-white px-2 dark:shadow-2xs">
@@ -1198,7 +1198,7 @@ export default function ModelCheckout({
                                     </div>
 
                                     {/* Main QRIS Card + Instructions */}
-                                    <div className="grid grid-cols-1 gap-5 rounded-2xl border border-[#DCE4F0] bg-[#F8FAFD] p-4 sm:p-5 md:grid-cols-12 dark:border-td-surface dark:bg-td-canvas/60">
+                                    <div className="grid grid-cols-1 gap-5 rounded-none border border-[#DCE4F0] bg-[#F8FAFD] p-4 sm:p-5 md:grid-cols-12 dark:border-td-surface dark:bg-td-canvas/60">
                                         <div className="flex flex-col items-center justify-center rounded-xl border border-[#DCE4F0] bg-white p-4 text-center shadow-2xs md:col-span-6 dark:border-td-surface">
                                             <div className="mb-3 flex w-full items-center justify-between border-b border-[#EDF2F8] pb-2">
                                                 <img
@@ -1370,7 +1370,7 @@ export default function ModelCheckout({
                                 </div>
                             </section>
                         ) : (
-                            <section className="overflow-hidden rounded-2xl border border-[#DCE4F0] bg-white shadow-2xs dark:border-td-surface dark:bg-td-recessed">
+                            <section className="overflow-hidden rounded-none border border-[#DCE4F0] bg-white shadow-2xs dark:border-td-surface dark:bg-td-recessed">
                                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDF2F8] px-4 py-3.5 sm:px-5 dark:border-td-surface">
                                         <div>
                                             <h2 className="text-sm font-bold sm:text-base">
@@ -1768,7 +1768,7 @@ export default function ModelCheckout({
                                 : 'order-1 lg:order-2'
                         }`}
                     >
-                        <div className="rounded-2xl border border-[#DCE4F0] bg-white p-4 shadow-2xs sm:p-6 lg:sticky lg:top-24 dark:border-td-surface dark:bg-td-recessed">
+                        <div className="rounded-none border border-[#DCE4F0] bg-white p-4 shadow-2xs sm:p-6 lg:sticky lg:top-24 dark:border-td-surface dark:bg-td-recessed">
                             <div className="flex items-center justify-between gap-2 border-b border-[#EDF2F8] pb-3 sm:pb-3.5 dark:border-td-surface">
                                 <h2 className="text-sm font-bold sm:text-base">
                                     {lang === 'id'
