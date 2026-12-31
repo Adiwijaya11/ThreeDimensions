@@ -270,6 +270,17 @@ class AuthController extends Controller
                 );
         }
 
+        // Keep OAuth initiation on the same host as the configured callback URI
+        // (e.g. 127.0.0.1 vs localhost) so the session state cookie is preserved on callback.
+        $redirectHost = parse_url($redirectUri, PHP_URL_HOST);
+        $redirectScheme = parse_url($redirectUri, PHP_URL_SCHEME);
+        $redirectPort = parse_url($redirectUri, PHP_URL_PORT);
+        if (is_string($redirectHost) && $redirectHost !== '' && strcasecmp($redirectHost, $request->getHost()) !== 0) {
+            $origin = ($redirectScheme ?: $request->getScheme()).'://'.$redirectHost.($redirectPort ? ':'.$redirectPort : '');
+
+            return redirect()->away($origin.'/auth/google');
+        }
+
         $state = Str::random(40);
         $request->session()->put('google_oauth_state', $state);
 
