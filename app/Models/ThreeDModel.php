@@ -6,6 +6,7 @@ use Database\Factories\ThreeDModelFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class ThreeDModel extends Model
 {
@@ -325,11 +326,17 @@ class ThreeDModel extends Model
             $sizeBytes = max(0, (int) ($entry['size_bytes'] ?? 0));
             $filePrice = $this->tier === 'free' ? 0.0 : max(0.0, (float) ($entry['price'] ?? 0));
             $isPrimaryFile = (bool) ($entry['is_primary'] ?? ($idx === 0));
+            $publicPreviewPath = ! empty($entry['preview_glb_path'])
+                ? ltrim((string) $entry['preview_glb_path'], '/')
+                : '';
+            $hasPublicPreview = $publicPreviewPath !== ''
+                && Storage::disk('public')->exists($publicPreviewPath);
+
             $previewGlbUrl = $isPaidPublicAsset
                 ? null
-                : (! empty($entry['preview_glb_path'])
-                    ? '/storage/'.ltrim((string) $entry['preview_glb_path'], '/')
-                    : ($isPrimaryFile ? $glbUrl : null));
+                : ($hasPublicPreview
+                    ? '/storage/'.$publicPreviewPath
+                    : ($glbUrl ?: null));
 
             $item = [
                 'id' => $fileId,
