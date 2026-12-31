@@ -152,11 +152,15 @@ class SecurityHardeningTest extends TestCase
 
         $this->assertSame(0, ModelOrder::query()->where('status', 'paid')->count());
 
-        // 4. Paid model GLB URL must NOT be exposed on public detail API
+        // 4. Paid model allows 3D preview stream, while raw file download stays locked
         $this->getJson('/api/models/'.$paidModel->slug)
             ->assertOk()
-            ->assertJsonPath('data.glb_url', null)
-            ->assertJsonPath('data.previewGlbUrl', null);
+            ->assertJsonPath('data.glb_url', '/models/'.$paidModel->slug.'/preview-glb')
+            ->assertJsonPath('data.previewGlbUrl', '/models/'.$paidModel->slug.'/preview-glb');
+
+        $this->actingAs($buyer)
+            ->get('/models/'.$paidModel->slug.'/download')
+            ->assertStatus(403);
     }
 
     public function test_webhook_rejects_underpayment_and_cancelled_order_replay_and_ratings_reject_unknown_slug(): void

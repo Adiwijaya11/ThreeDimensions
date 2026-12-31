@@ -229,13 +229,10 @@ class ThreeDModel extends Model
             unset($safeMetadata['files'], $safeMetadata['license_file'], $safeMetadata['license_files'], $safeMetadata['texture_files']);
         }
 
-        $isPaidPublicAsset = ! $includePrivatePaths && $this->tier === 'premium' && (float) $this->price > 0;
         $hasPrivateOrPublicGlb = $this->glb_path !== null && $this->glb_path !== '';
         $publicGlbUrl = $includePrivatePaths && $hasPrivateOrPublicGlb && $this->id
             ? '/superadmin/models/'.$this->id.'/preview-glb'
-            : ($isPaidPublicAsset
-                ? null
-                : ($hasPrivateOrPublicGlb ? '/models/'.$this->slug.'/preview-glb' : null));
+            : ($hasPrivateOrPublicGlb ? '/models/'.$this->slug.'/preview-glb' : null);
 
         return [
             'id' => $this->slug,
@@ -308,11 +305,10 @@ class ThreeDModel extends Model
      */
     private function normalizedFileEntries(bool $includePrivatePaths): array
     {
-        $isPaidPublicAsset = ! $includePrivatePaths && $this->tier === 'premium' && (float) $this->price > 0;
         $hasGlb = $this->glb_path !== null && $this->glb_path !== '';
         $glbUrl = $includePrivatePaths && $hasGlb && $this->id
             ? '/superadmin/models/'.$this->id.'/preview-glb'
-            : ((! $isPaidPublicAsset && $hasGlb) ? '/models/'.$this->slug.'/preview-glb' : null);
+            : ($hasGlb ? '/models/'.$this->slug.'/preview-glb' : null);
         $metadata = is_array($this->metadata) ? $this->metadata : [];
         $rawFiles = is_array($metadata['files'] ?? null) ? $metadata['files'] : [];
         $normalizedFiles = [];
@@ -332,11 +328,9 @@ class ThreeDModel extends Model
             $hasPublicPreview = $publicPreviewPath !== ''
                 && Storage::disk('public')->exists($publicPreviewPath);
 
-            $previewGlbUrl = $isPaidPublicAsset
-                ? null
-                : ($hasPublicPreview
-                    ? '/storage/'.$publicPreviewPath
-                    : ($glbUrl ?: null));
+            $previewGlbUrl = $hasPublicPreview
+                ? '/storage/'.$publicPreviewPath
+                : ($glbUrl ?: null);
 
             $item = [
                 'id' => $fileId,

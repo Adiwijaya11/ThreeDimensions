@@ -81,26 +81,6 @@ class ThreeDModelController extends Controller
             })
             ->firstOrFail();
 
-        $isPaid = $model->tier === 'premium' && (float) $model->price > 0;
-        if ($isPaid) {
-            $user = $request->user();
-            $allowed = $user && (
-                $user->isSuperadmin()
-                || ModelOrder::query()
-                    ->where('user_id', $user->id)
-                    ->where('status', 'paid')
-                    ->where(function ($q) use ($model): void {
-                        $q->where('model_slug', $model->slug)
-                            ->orWhere('model_slug', 'like', $model->slug.'::file:%');
-                    })
-                    ->exists()
-            );
-
-            if (! $allowed) {
-                abort(403, 'Preview 3D penuh hanya tersedia untuk aset gratis atau setelah pembelian.');
-            }
-        }
-
         return $this->streamModelGlb($model);
     }
 
