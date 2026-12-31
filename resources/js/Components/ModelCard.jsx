@@ -278,19 +278,45 @@ export default function ModelCard({
                             {model.category}
                         </p>
                         <div className="flex shrink-0 items-center gap-2">
-                            <span
-                                className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-amber-500 sm:text-xs dark:text-amber-400"
-                                title={
-                                    lang === 'id'
-                                        ? `Rating ${Number(model.ratingAvg ?? 4.9).toFixed(1)}${model.ratingCount ? ` (${model.ratingCount} ulasan)` : ''}`
-                                        : `Rating ${Number(model.ratingAvg ?? 4.9).toFixed(1)}${model.ratingCount ? ` (${model.ratingCount} reviews)` : ''}`
-                                }
-                            >
-                                <StarIcon filled size={11} />
-                                <span className="text-td-canvas dark:text-td-ink">
-                                    {Number(model.ratingAvg ?? 4.9).toFixed(1)}
-                                </span>
-                            </span>
+                            {(() => {
+                                const ratingCount = Number(model.ratingCount ?? 0);
+                                const ratingValue =
+                                    ratingCount > 0
+                                        ? Number(model.ratingAvg ?? 0).toFixed(1)
+                                        : '0.0';
+                                return (
+                                    <span
+                                        className={`inline-flex items-center gap-0.5 text-[10px] font-semibold sm:text-xs ${
+                                            ratingCount > 0
+                                                ? 'text-amber-500 dark:text-amber-400'
+                                                : 'text-td-steel dark:text-td-text-soft'
+                                        }`}
+                                        title={
+                                            ratingCount > 0
+                                                ? lang === 'id'
+                                                    ? `Rating ${ratingValue} (${ratingCount} ulasan)`
+                                                    : `Rating ${ratingValue} (${ratingCount} reviews)`
+                                                : lang === 'id'
+                                                  ? 'Belum ada ulasan'
+                                                  : 'No reviews yet'
+                                        }
+                                    >
+                                        <StarIcon
+                                            filled={ratingCount > 0}
+                                            size={11}
+                                        />
+                                        <span
+                                            className={
+                                                ratingCount > 0
+                                                    ? 'text-td-canvas dark:text-td-ink'
+                                                    : 'text-td-steel dark:text-td-text-soft'
+                                            }
+                                        >
+                                            {ratingValue}
+                                        </span>
+                                    </span>
+                                );
+                            })()}
                             <span
                                 className="inline-flex items-center gap-1 text-[10px] font-medium text-td-steel sm:text-xs dark:text-td-text-soft"
                                 title={

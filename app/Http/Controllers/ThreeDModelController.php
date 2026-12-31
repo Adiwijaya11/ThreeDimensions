@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\ModelOrder;
+use App\Models\ModelRating;
 use App\Models\ThreeDModel;
 use App\Services\ThumbnailOptimizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -171,6 +173,20 @@ class ThreeDModelController extends Controller
 
     public function publicIndex(): JsonResponse
     {
+        $ratingsBySlug = Schema::hasTable('model_ratings')
+            ? ModelRating::query()
+                ->selectRaw('model_slug, ROUND(AVG(rating), 1) as avg_rating, COUNT(*) as total_ratings')
+                ->groupBy('model_slug')
+                ->get()
+                ->mapWithKeys(fn (ModelRating $row): array => [
+                    $row->model_slug => [
+                        'average' => (float) $row->avg_rating,
+                        'count' => (int) $row->total_ratings,
+                    ],
+                ])
+                ->all()
+            : [];
+
         $models = ThreeDModel::query()
             ->select([
                 'id',
@@ -193,7 +209,14 @@ class ThreeDModelController extends Controller
             ->where('is_published', true)
             ->latest()
             ->get()
-            ->map(fn (ThreeDModel $model): array => $model->toCatalogArray());
+            ->map(function (ThreeDModel $model) use ($ratingsBySlug): array {
+                $payload = $model->toCatalogArray();
+                $rating = $ratingsBySlug[$model->slug] ?? null;
+                $payload['ratingAvg'] = $rating && $rating['count'] > 0 ? $rating['average'] : 0;
+                $payload['ratingCount'] = $rating['count'] ?? 0;
+
+                return $payload;
+            });
 
         return response()
             ->json(['data' => $models])

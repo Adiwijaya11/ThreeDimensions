@@ -186,12 +186,10 @@ export default function Home({
 
     const allModels = publishedModels.map((item) => {
         const liveRating = ratingsSummary?.[item.id];
+        const hasLive = liveRating && liveRating.count > 0;
         return {
             ...item,
-            ratingAvg:
-                liveRating && liveRating.count > 0
-                    ? liveRating.average
-                    : (item.ratingAvg ?? 4.9),
+            ratingAvg: hasLive ? liveRating.average : (item.ratingAvg ?? 0),
             ratingCount: liveRating?.count ?? item.ratingCount ?? 0,
         };
     });
