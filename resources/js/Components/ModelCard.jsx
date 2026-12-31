@@ -271,7 +271,7 @@ export default function ModelCard({
             </div>
 
             {/* Card Body */}
-            <div className="relative z-20 flex flex-1 flex-col justify-between p-2.5 sm:p-4">
+            <div className="relative z-20 flex flex-1 flex-col justify-between p-2.5 sm:p-3">
                 <div>
                     <div className="flex items-center justify-between gap-1.5">
                         <p className="truncate text-[10px] font-semibold tracking-wide text-td-blue uppercase sm:text-[11px] dark:text-td-blue-bright">
@@ -340,7 +340,7 @@ export default function ModelCard({
                     )}
                 </div>
 
-                <div className="mt-2.5 flex items-center justify-between gap-1.5 border-t border-[#EDF2F8] pt-2 sm:mt-4 sm:gap-2 sm:pt-3 dark:border-td-surface">
+                <div className="mt-2.5 flex items-center justify-between gap-1.5 border-t border-[#EDF2F8] pt-2 sm:mt-2.5 sm:gap-2 sm:pt-2.5 dark:border-td-surface">
                     <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
                         <span
                             aria-hidden="true"

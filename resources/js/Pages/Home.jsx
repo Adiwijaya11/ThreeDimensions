@@ -361,13 +361,13 @@ export default function Home({
                             lang={lang}
                         />
 
-                        <div className="mx-auto max-w-[1480px] px-4 pt-2 sm:px-6 lg:px-8">
-                            <div className="flex items-center justify-between gap-3 border-b border-[#DCE4F0] pb-3 sm:pb-4 dark:border-td-surface">
-                                <div className="min-w-0">
-                                    <div className="flex items-center gap-2.5">
+                        <div className="mx-auto max-w-[1480px] px-4 pt-1 sm:px-6 lg:px-8">
+                            <div className="flex items-center justify-between gap-3 border-b border-[#DCE4F0] pb-2.5 sm:pb-3 dark:border-td-surface">
+                                <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                                    <div className="flex items-center gap-2">
                                         <h2
                                             id="katalog-heading"
-                                            className="font-display text-lg font-bold tracking-tight text-td-canvas sm:text-2xl dark:text-td-ink"
+                                            className="font-display text-base font-bold tracking-tight text-td-canvas sm:text-xl dark:text-td-ink"
                                         >
                                             {lang === 'id'
                                                 ? 'Katalog Model 3D'
@@ -377,11 +377,9 @@ export default function Home({
                                             {filteredModels.length}
                                         </span>
                                     </div>
-                                    <p className="mt-0.5 truncate text-xs text-td-steel sm:text-sm dark:text-td-text">
+                                    <p className="truncate text-xs text-td-steel dark:text-td-text">
                                         {activeFormat || activeCategory
-                                            ? lang === 'id'
-                                                ? `Filter: ${[activeFormat, activeCategory].filter(Boolean).join(' · ')}`
-                                                : `Filter: ${[activeFormat, activeCategory].filter(Boolean).join(' · ')}`
+                                            ? `Filter: ${[activeFormat, activeCategory].filter(Boolean).join(' · ')}`
                                             : lang === 'id'
                                               ? 'Pratinjau kartu aset Blender (.blend).'
                                               : 'Blender (.blend) asset card preview.'}
@@ -411,7 +409,7 @@ export default function Home({
                     >
                         <section
                             aria-labelledby="katalog-heading"
-                            className="mx-auto max-w-[1480px] px-4 pt-4 pb-12 sm:px-6 sm:pt-5 sm:pb-16 lg:px-8"
+                            className="mx-auto max-w-[1480px] px-4 pt-3 pb-12 sm:px-6 sm:pt-4 sm:pb-16 lg:px-8"
                         >
                             {paginatedModels.length > 0 ? (
                                 <>
@@ -450,7 +448,7 @@ export default function Home({
                                     </div>
 
                                     {/* Tablet & Desktop: responsive multi-column grid */}
-                                    <div className="hidden sm:grid sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 xl:gap-5">
+                                    <div className="hidden sm:grid sm:grid-cols-2 sm:gap-3.5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 xl:gap-4">
                                         {paginatedModels.map((model) => (
                                             <ModelCard
                                                 key={model.id}
