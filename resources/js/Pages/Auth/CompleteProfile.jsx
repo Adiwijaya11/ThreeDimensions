@@ -203,7 +203,7 @@ export default function CompleteProfile({ profile }) {
                                 required
                                 value={birthDay}
                                 onChange={(e) => setBirthDay(e.target.value)}
-                                className={`h-12 w-full cursor-pointer appearance-none rounded-xl border bg-[#F7F9FC] pr-8 pl-3 text-sm font-medium text-td-canvas transition-colors focus:bg-white focus:outline-none dark:bg-td-surface dark:text-td-ink dark:focus:bg-td-recessed ${
+                                className={`h-12 w-full cursor-pointer appearance-none rounded-xl border bg-[#F7F9FC] pr-8 pl-3 text-base font-medium text-td-canvas transition-colors focus:bg-white focus:outline-none sm:text-sm dark:bg-td-surface dark:text-td-ink dark:focus:bg-td-recessed ${
                                     errors.birth_date
                                         ? 'border-[#DC2626] dark:border-[#F87171]'
                                         : 'border-[#C5D3E6] focus:border-td-blue dark:border-td-steel dark:focus:border-td-blue-bright'
@@ -234,7 +234,7 @@ export default function CompleteProfile({ profile }) {
                                 required
                                 value={birthMonth}
                                 onChange={(e) => setBirthMonth(e.target.value)}
-                                className={`h-12 w-full cursor-pointer appearance-none rounded-xl border bg-[#F7F9FC] pr-8 pl-3 text-sm font-medium text-td-canvas transition-colors focus:bg-white focus:outline-none dark:bg-td-surface dark:text-td-ink dark:focus:bg-td-recessed ${
+                                className={`h-12 w-full cursor-pointer appearance-none rounded-xl border bg-[#F7F9FC] pr-8 pl-3 text-base font-medium text-td-canvas transition-colors focus:bg-white focus:outline-none sm:text-sm dark:bg-td-surface dark:text-td-ink dark:focus:bg-td-recessed ${
                                     errors.birth_date
                                         ? 'border-[#DC2626] dark:border-[#F87171]'
                                         : 'border-[#C5D3E6] focus:border-td-blue dark:border-td-steel dark:focus:border-td-blue-bright'
@@ -265,7 +265,7 @@ export default function CompleteProfile({ profile }) {
                                 required
                                 value={birthYear}
                                 onChange={(e) => setBirthYear(e.target.value)}
-                                className={`h-12 w-full cursor-pointer appearance-none rounded-xl border bg-[#F7F9FC] pr-8 pl-3 text-sm font-medium text-td-canvas transition-colors focus:bg-white focus:outline-none dark:bg-td-surface dark:text-td-ink dark:focus:bg-td-recessed ${
+                                className={`h-12 w-full cursor-pointer appearance-none rounded-xl border bg-[#F7F9FC] pr-8 pl-3 text-base font-medium text-td-canvas transition-colors focus:bg-white focus:outline-none sm:text-sm dark:bg-td-surface dark:text-td-ink dark:focus:bg-td-recessed ${
                                     errors.birth_date
                                         ? 'border-[#DC2626] dark:border-[#F87171]'
                                         : 'border-[#C5D3E6] focus:border-td-blue dark:border-td-steel dark:focus:border-td-blue-bright'
