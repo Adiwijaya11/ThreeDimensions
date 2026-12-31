@@ -118,15 +118,9 @@ export default function ModelDetail({ modelId }) {
         : hasMultipleFiles
           ? `${modelFiles.length} File`
           : model.formatExt;
-    const activePreviewGlbUrl =
-        selectedFile?.preview_glb_url ||
-        model.previewGlbUrl ||
-        model.glb_url;
+    const activePreviewGlbUrl = model.previewGlbUrl || model.glb_url;
     const canPreview3D = Boolean(activePreviewGlbUrl);
-    const activePreviewImage =
-        selectedFile?.ext === 'png' && selectedFile?.url
-            ? selectedFile.url
-            : model.previewImage;
+    const activePreviewImage = model.previewImage;
 
     const [viewMode, setViewMode] = useState('shaded');
     const [detailTab, setDetailTab] = useState('description');
@@ -929,46 +923,6 @@ export default function ModelDetail({ modelId }) {
                         </div>
 
                         {/* 4-Card Technical Specs */}
-                        {hasMultipleFiles && (
-                            <div className="flex flex-wrap items-center gap-2 rounded-none border border-[#DCE4F0] bg-[#F7FAFE] px-3.5 py-2.5 dark:border-td-surface dark:bg-td-recessed">
-                                <span className="text-[11px] font-semibold text-td-steel dark:text-td-text-soft">
-                                    {lang === 'id'
-                                        ? 'Pindah Preview File:'
-                                        : 'Switch Preview File:'}
-                                </span>
-                                {modelFiles.map((fileItem, idx) => {
-                                    const isActive = selectedFile
-                                        ? selectedFile.id === fileItem.id
-                                        : fileItem.is_primary;
-                                    return (
-                                        <button
-                                            key={fileItem.id}
-                                            type="button"
-                                            onClick={() => {
-                                                setSelectedFileId(fileItem.id);
-                                                if (fileItem.ext === 'png') {
-                                                    setShowThreePreview(false);
-                                                    setIsThreeReady(false);
-                                                } else {
-                                                    setIsThreeReady(false);
-                                                }
-                                            }}
-                                            className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold transition-colors ${
-                                                isActive
-                                                    ? 'border-td-blue-bright bg-td-blue-bright text-td-canvas'
-                                                    : 'border-[#DCE4F0] bg-white text-td-steel hover:border-td-blue hover:text-td-canvas dark:border-td-surface dark:bg-td-canvas dark:text-td-text dark:hover:text-td-ink'
-                                            }`}
-                                        >
-                                            <span>
-                                                File {idx + 1} (
-                                                {fileItem.formatExt})
-                                            </span>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        )}
-
                         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                             {specs.map((spec) => (
                                 <div
