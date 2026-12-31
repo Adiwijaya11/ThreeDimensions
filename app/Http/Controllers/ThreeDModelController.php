@@ -535,46 +535,43 @@ class ThreeDModelController extends Controller
             ];
         }
 
-        // Convert every 3D source file to GLB so all 3D files can be previewed in Studio
+        $hasDirectPreview = false;
+        foreach ($storedEntries as $entry) {
+            if (in_array($entry['ext'], ['glb', 'gltf'], true)) {
+                $hasDirectPreview = true;
+                break;
+            }
+        }
+        $canUseBlender = $this->resolveBlenderBinary() !== null && function_exists('proc_open');
+
+        // Use uploaded .glb/.gltf directly for 3D preview; only attempt optional Blender conversion
+        // when no .glb/.gltf was provided and Blender + proc_open are available on this server.
         foreach ($storedEntries as $idx => $entry) {
             $ext = $entry['ext'];
-            if (in_array($ext, ['blend', 'fbx', 'obj', 'stl'], true)) {
-                $disk->makeDirectory('models/glb');
-                $absoluteSource = $disk->path($entry['path']);
-                $itemSuffix = count($storedEntries) > 1 ? '-'.($idx + 1) : '';
-                $glbRelative = "models/glb/{$fileBaseName}{$itemSuffix}.glb";
-                $absoluteGlb = $disk->path($glbRelative);
-
-                $conversionError = $this->convertSourceToGlb($absoluteSource, $absoluteGlb, $ext);
-                if ($conversionError !== null) {
-                    foreach ($storedPathsToCleanup as $cleanupPath) {
-                        $disk->delete($cleanupPath);
-                    }
-                    foreach ($storedEntries as $doneEntry) {
-                        if (! empty($doneEntry['preview_glb_path'])) {
-                            $disk->delete($doneEntry['preview_glb_path']);
-                        }
-                    }
-
-                    return $this->errorResponse($request, [
-                        'model_file' => $conversionError,
-                    ]);
-                }
-
-                $storedEntries[$idx]['preview_glb_path'] = $glbRelative;
-                if ($entry['is_primary']) {
-                    $glbPath = $glbRelative;
-                }
-            } elseif ($ext === 'glb') {
+            if ($ext === 'glb' || $ext === 'gltf') {
                 $storedEntries[$idx]['preview_glb_path'] = $entry['path'];
-                if ($entry['is_primary']) {
+                if ($entry['is_primary'] || $glbPath === '') {
                     $glbPath = $entry['path'];
                 }
-            } elseif ($ext === 'gltf') {
-                if ($entry['is_primary']) {
-                    $glbPath = $entry['path'];
+            } elseif (in_array($ext, ['blend', 'fbx', 'obj', 'stl'], true)) {
+                if (! $hasDirectPreview && $entry['is_primary'] && $canUseBlender) {
+                    $disk->makeDirectory('models/glb');
+                    $absoluteSource = $disk->path($entry['path']);
+                    $itemSuffix = count($storedEntries) > 1 ? '-'.($idx + 1) : '';
+                    $glbRelative = "models/glb/{$fileBaseName}{$itemSuffix}.glb";
+                    $absoluteGlb = $disk->path($glbRelative);
+
+                    $conversionError = $this->convertSourceToGlb($absoluteSource, $absoluteGlb, $ext);
+                    if ($conversionError === null) {
+                        $storedEntries[$idx]['preview_glb_path'] = $glbRelative;
+                        $glbPath = $glbRelative;
+                    } else {
+                        $storedEntries[$idx]['preview_glb_path'] = null;
+                    }
+                } else {
+                    $storedEntries[$idx]['preview_glb_path'] = null;
                 }
-            } elseif ($entry['is_primary']) {
+            } elseif ($entry['is_primary'] && $glbPath === '') {
                 $glbPath = $entry['path'];
             }
         }
@@ -1267,6 +1264,7 @@ class ThreeDModelController extends Controller
             if ($snippet === false || str_contains($snippet, "\0")) {
                 return 'File ditolak: file OBJ tidak valid (terdeteksi data biner).';
             }
+            $snippet = preg_replace('/^\xEF\xBB\xBF/', '', $snippet) ?? $snippet;
             if (preg_match('/<\?php|<script\b/i', $snippet) === 1) {
                 return 'File ditolak: terdeteksi skrip berbahaya di dalam file OBJ.';
             }
@@ -1290,7 +1288,8 @@ class ThreeDModelController extends Controller
             if ($size >= 84 && strlen($header) >= 84) {
                 $triUnpack = unpack('Vcount', substr($header, 80, 4));
                 $triCount = $triUnpack['count'] ?? -1;
-                if ($triCount > 0 && (84 + ($triCount * 50)) === $size) {
+                $expectedMin = 84 + ($triCount * 50);
+                if ($triCount > 0 && $size >= $expectedMin && $size <= ($expectedMin + 1024)) {
                     return null;
                 }
             }

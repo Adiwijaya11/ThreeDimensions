@@ -494,4 +494,34 @@ class ModelUploadSecurityTest extends TestCase
             ])
             ->assertSessionHasErrors('cta_url');
     }
+
+    public function test_superadmin_can_upload_multi_format_pack_without_requiring_blender_conversion(): void
+    {
+        Storage::fake('public');
+        Storage::fake('local');
+
+        $superadmin = User::factory()->create(['role' => 'superadmin']);
+        $glbFile = $this->makeValidGlb('house.glb');
+        $blendFile = UploadedFile::fake()->createWithContent('house.blend', "BLENDER-v305\x00\x00\x00\x00dummy-blend-payload");
+        $objFile = UploadedFile::fake()->createWithContent('house.obj', "# OBJ\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n");
+        $fbxFile = UploadedFile::fake()->createWithContent('house.fbx', "Kaydara FBX Binary  \x00\x1a\x00dummy-fbx");
+
+        $response = $this->actingAs($superadmin)
+            ->postJson(route('superadmin.models.store'), [
+                'title' => 'Tropical Villa Multi Pack',
+                'tier' => 'premium',
+                'price' => 10000,
+                'is_published' => true,
+                'model_files' => [$blendFile, $glbFile, $objFile, $fbxFile],
+                'file_prices' => [2000, 2000, 2000, 2000],
+            ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('model.files_count', 4)
+            ->assertJsonPath('model.source_format', 'glb');
+
+        $model = ThreeDModel::findOrFail($response->json('model.db_id'));
+        $this->assertNotEmpty($model->glb_path);
+        Storage::disk('public')->assertExists($model->glb_path);
+    }
 }

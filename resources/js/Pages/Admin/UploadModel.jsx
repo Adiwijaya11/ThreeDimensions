@@ -752,7 +752,7 @@ export default function UploadModel({ categories = [] }) {
                 );
             });
 
-            const { ok, data } = await new Promise((resolve, reject) => {
+            const { ok, status, data } = await new Promise((resolve, reject) => {
                 const xhr = new XMLHttpRequest();
                 xhr.open('POST', '/superadmin/models', true);
                 xhr.setRequestHeader('Accept', 'application/json');
@@ -771,8 +771,8 @@ export default function UploadModel({ categories = [] }) {
                         setUploadStage(
                             needsBlenderConversion
                                 ? lang === 'id'
-                                    ? `Mengonversi .${primaryExt} ke .glb menggunakan Blender di server...`
-                                    : `Converting .${primaryExt} to .glb via Blender...`
+                                    ? 'Memverifikasi & menyimpan file aset ke server...'
+                                    : 'Verifying & saving asset files on server...'
                                 : lang === 'id'
                                   ? 'Menyimpan file & konfigurasi model...'
                                   : 'Saving file & model configuration...',
@@ -789,6 +789,7 @@ export default function UploadModel({ categories = [] }) {
                     }
                     resolve({
                         ok: xhr.status >= 200 && xhr.status < 300,
+                        status: xhr.status,
                         data: parsed,
                     });
                 };
@@ -798,10 +799,26 @@ export default function UploadModel({ categories = [] }) {
             });
 
             if (!ok) {
-                const firstErr =
-                    data?.errors && Object.values(data.errors)[0]?.[0];
+                if (status === 413) {
+                    setErrorText(
+                        'Total ukuran upload terlalu besar untuk batas server (413). Kurangi ukuran/jumlah file atau naikkan post_max_size di cPanel.',
+                    );
+                    return;
+                }
+                if (status === 419) {
+                    setErrorText(
+                        'Sesi halaman sudah kedaluwarsa (419). Silakan refresh halaman lalu coba upload lagi.',
+                    );
+                    return;
+                }
+                const allErrs = data?.errors
+                    ? Object.values(data.errors).flat().filter(Boolean)
+                    : [];
                 setErrorText(
-                    firstErr || data?.message || 'Gagal mengunggah model 3D.',
+                    allErrs.length > 0
+                        ? allErrs.join(' | ')
+                        : data?.message ||
+                              `Gagal mengunggah model 3D (HTTP ${status || 'Error'}).`,
                 );
                 return;
             }
@@ -2193,6 +2210,16 @@ export default function UploadModel({ categories = [] }) {
                                         </div>
                                     )}
                                 </section>
+
+                                {/* Upload Error Banner near Submit Button */}
+                                {errorText && (
+                                    <div
+                                        role="alert"
+                                        className="rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] px-4 py-3 text-xs font-semibold text-[#B91C1C] dark:border-[#7F1D1D] dark:bg-[#2A171B] dark:text-[#FCA5A5]"
+                                    >
+                                        {errorText}
+                                    </div>
+                                )}
 
                                 {/* Upload Progress Bar */}
                                 {uploading && (
