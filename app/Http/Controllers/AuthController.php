@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Password as PasswordBroker;
 use Illuminate\Support\Facades\RateLimiter;
@@ -504,6 +505,102 @@ class AuthController extends Controller
         $request->session()->forget(['google_pending_registration', 'url.intended']);
 
         return redirect()->route('home');
+    }
+
+    public function showProfile(Request $request): Response
+    {
+        $user = $request->user();
+
+        return Inertia::render('ProfileSettings', [
+            'profile' => [
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone ?? '',
+                'birth_date' => $user->birth_date ? (string) $user->birth_date->format('Y-m-d') : '',
+                'address' => $user->address ?? '',
+                'role' => $user->role,
+                'created_at' => $user->created_at?->format('d M Y'),
+            ],
+        ]);
+    }
+
+    public function updateProfile(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        $validated = $request->validate(
+            [
+                'name' => ['required', 'string', 'min:2', 'max:120'],
+                'phone' => ['nullable', 'string', 'min:8', 'max:30'],
+                'birth_date' => ['nullable', 'date', 'before:today'],
+                'address' => ['nullable', 'string', 'max:500'],
+            ],
+            [
+                'name.required' => 'Nama lengkap wajib diisi.',
+                'name.min' => 'Nama lengkap minimal 2 karakter.',
+                'phone.min' => 'Nomor telepon / WhatsApp minimal 8 digit.',
+                'birth_date.before' => 'Tanggal lahir harus sebelum hari ini.',
+            ],
+        );
+
+        $cleanPhone = filled($validated['phone'] ?? null)
+            ? (preg_replace('/[^0-9+]/', '', (string) $validated['phone']) ?: null)
+            : null;
+
+        if ($cleanPhone !== null && strlen($cleanPhone) < 8) {
+            throw ValidationException::withMessages([
+                'phone' => 'Nomor telepon / WhatsApp minimal 8 digit angka.',
+            ]);
+        }
+
+        $user->update([
+            'name' => trim($validated['name']),
+            'phone' => $cleanPhone,
+            'birth_date' => $validated['birth_date'] ?: null,
+            'address' => filled($validated['address'] ?? null) ? trim((string) $validated['address']) : null,
+        ]);
+
+        return redirect()->route('profile.edit')->with('status', 'Profil akun Anda berhasil diperbarui.');
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        $validated = $request->validate(
+            [
+                'current_password' => ['required', 'string'],
+                'password' => ['required', 'confirmed', Password::min(8)],
+            ],
+            [
+                'current_password.required' => 'Kata sandi saat ini wajib diisi.',
+                'password.required' => 'Kata sandi baru wajib diisi.',
+                'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
+                'password.min' => 'Kata sandi baru minimal 8 karakter.',
+            ],
+        );
+
+        if (! Hash::check($validated['current_password'], (string) $user->password)) {
+            throw ValidationException::withMessages([
+                'current_password' => 'Kata sandi saat ini tidak sesuai.',
+            ]);
+        }
+
+        $user->forceFill([
+            'password' => $validated['password'],
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        if (Schema::hasTable('sessions')) {
+            DB::table('sessions')
+                ->where('user_id', $user->id)
+                ->where('id', '!=', $request->session()->getId())
+                ->delete();
+        }
+
+        $request->session()->regenerate();
+
+        return redirect()->route('profile.edit')->with('status', 'Kata sandi berhasil diperbarui.');
     }
 
     public function logout(Request $request): RedirectResponse

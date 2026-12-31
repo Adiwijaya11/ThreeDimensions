@@ -744,6 +744,42 @@ export default function Navbar({
                                     </Link>
 
                                     <Link
+                                        href="/profil"
+                                        role="menuitem"
+                                        tabIndex={userMenuOpen ? 0 : -1}
+                                        onClick={() => setUserMenuOpen(false)}
+                                        className="flex min-h-9 items-center gap-2.5 rounded-xl px-2.5 text-xs font-semibold text-td-canvas transition-colors hover:bg-[#F4F7FB] dark:text-td-ink dark:hover:bg-td-surface"
+                                    >
+                                        <svg
+                                            width="15"
+                                            height="15"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            aria-hidden="true"
+                                            className="shrink-0 text-td-steel dark:text-td-text-soft"
+                                        >
+                                            <circle
+                                                cx="12"
+                                                cy="8"
+                                                r="4"
+                                                stroke="currentColor"
+                                                strokeWidth="1.8"
+                                            />
+                                            <path
+                                                d="M5 20a7 7 0 0 1 14 0"
+                                                stroke="currentColor"
+                                                strokeWidth="1.8"
+                                                strokeLinecap="round"
+                                            />
+                                        </svg>
+                                        <span>
+                                            {lang === 'id'
+                                                ? 'Pengaturan Profil'
+                                                : 'Profile Settings'}
+                                        </span>
+                                    </Link>
+
+                                    <Link
                                         href="/cart"
                                         role="menuitem"
                                         tabIndex={userMenuOpen ? 0 : -1}
@@ -1011,6 +1047,41 @@ export default function Navbar({
                                         {lang === 'id'
                                             ? 'Aset Saya & Riwayat'
                                             : 'My Assets & Orders'}
+                                    </span>
+                                </Link>
+
+                                <Link
+                                    href="/profil"
+                                    tabIndex={menuOpen ? 0 : -1}
+                                    onClick={() => setMenuOpen(false)}
+                                    className="flex h-10 w-full items-center gap-2.5 rounded-xl px-3 text-xs font-semibold text-td-canvas transition-colors hover:bg-[#F4F7FB] dark:text-td-ink dark:hover:bg-td-surface"
+                                >
+                                    <svg
+                                        width="16"
+                                        height="16"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        aria-hidden="true"
+                                        className="text-td-steel dark:text-td-text-soft"
+                                    >
+                                        <circle
+                                            cx="12"
+                                            cy="8"
+                                            r="4"
+                                            stroke="currentColor"
+                                            strokeWidth="1.8"
+                                        />
+                                        <path
+                                            d="M5 20a7 7 0 0 1 14 0"
+                                            stroke="currentColor"
+                                            strokeWidth="1.8"
+                                            strokeLinecap="round"
+                                        />
+                                    </svg>
+                                    <span>
+                                        {lang === 'id'
+                                            ? 'Pengaturan Profil'
+                                            : 'Profile Settings'}
                                     </span>
                                 </Link>
 

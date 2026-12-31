@@ -6,6 +6,7 @@ use App\Models\ModelOrder;
 use App\Models\ThreeDModel;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -150,5 +151,53 @@ class BuyerFlowTest extends TestCase
             ->get('/pesanan')
             ->assertOk()
             ->assertSee('Free Chair Asset');
+    }
+
+    public function test_legal_pages_and_custom_404_work(): void
+    {
+        $this->get('/privasi')->assertOk()->assertSee('Kebijakan Privasi');
+        $this->get('/syarat-ketentuan')->assertOk()->assertSee('Syarat');
+        $this->get('/halaman-tidak-ada-xyz')->assertStatus(404)->assertSee('Halaman Tidak Ditemukan');
+    }
+
+    public function test_authenticated_user_can_update_profile_and_password(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Old Name',
+            'phone' => '08111111111',
+            'password' => 'OldPassword123!',
+            'role' => 'user',
+        ]);
+
+        $this->get('/profil')->assertRedirect('/login');
+
+        $this->actingAs($user)
+            ->get('/profil')
+            ->assertOk()
+            ->assertSee('noindex, nofollow', false);
+
+        $this->actingAs($user)
+            ->patch('/profil', [
+                'name' => 'New Buyer Name',
+                'phone' => '083114592416',
+                'birth_date' => '2000-05-15',
+                'address' => 'Denpasar, Bali',
+            ])
+            ->assertRedirect('/profil');
+
+        $user->refresh();
+        $this->assertSame('New Buyer Name', $user->name);
+        $this->assertSame('083114592416', $user->phone);
+
+        $this->actingAs($user)
+            ->put('/profil/password', [
+                'current_password' => 'OldPassword123!',
+                'password' => 'NewSecurePass99!',
+                'password_confirmation' => 'NewSecurePass99!',
+            ])
+            ->assertRedirect('/profil');
+
+        $user->refresh();
+        $this->assertTrue(Hash::check('NewSecurePass99!', $user->password));
     }
 }

@@ -6,7 +6,7 @@
         <meta name="csrf-token" content="{{ csrf_token() }}" />
         @php
             $seoData = $seo ?? [];
-            $isPrivateRoute = request()->is('superadmin*', 'login', 'register', 'forgot-password', 'reset-password*', 'lengkapi-profil', 'cart', 'pesanan', 'models/*/checkout');
+            $isPrivateRoute = request()->is('superadmin*', 'login', 'register', 'forgot-password', 'reset-password*', 'lengkapi-profil', 'profil', 'cart', 'pesanan', 'models/*/checkout');
             $seoTitle = $seoData['title'] ?? config('app.name', 'ThreeDimensions');
             $seoDescription = $seoData['description'] ?? 'Marketplace & Studio Aset 3D Multi-Format (.blend, .glb, .gltf, .fbx, .obj, .stl) dengan tekstur PBR.';
             $seoCanonical = $seoData['canonical'] ?? url()->current();

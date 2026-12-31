@@ -66,9 +66,6 @@ export default function Cart() {
         cartItems.map((i) => i.id),
     );
     const [paymentMethod, setPaymentMethod] = useState('qris');
-    const [promoInput, setPromoInput] = useState('');
-    const [appliedPromo, setAppliedPromo] = useState(null); // { code, discountPct }
-    const [promoFeedback, setPromoFeedback] = useState('');
     const [paying, setPaying] = useState(false);
     const [errorText, setErrorText] = useState('');
     const [cartNotice, setCartNotice] = useState(null);
@@ -156,10 +153,7 @@ export default function Cart() {
         (sum, item) => sum + item.numericPrice,
         0,
     );
-    const discountAmount = appliedPromo
-        ? Math.round(subtotal * (appliedPromo.discountPct / 100) * 100) / 100
-        : 0;
-    const grandTotal = Math.max(0, subtotal - discountAmount);
+    const grandTotal = Math.max(0, subtotal);
 
     const toggleSelectAll = () => {
         if (allSelected) {
@@ -174,29 +168,6 @@ export default function Cart() {
             prev.includes(id)
                 ? prev.filter((entry) => entry !== id)
                 : [...prev, id],
-        );
-    };
-
-    const handleApplyPromo = (event) => {
-        event.preventDefault();
-        const code = promoInput.trim().toUpperCase();
-        if (!code) {
-            return;
-        }
-        if (code === 'VIZZIO10' || code === 'BLENDER10') {
-            setAppliedPromo({ code, discountPct: 10 });
-            setPromoFeedback(
-                lang === 'id'
-                    ? `Kode ${code} diterapkan (Diskon 10%).`
-                    : `Promo ${code} applied (10% off).`,
-            );
-            return;
-        }
-        setAppliedPromo(null);
-        setPromoFeedback(
-            lang === 'id'
-                ? 'Kode promo tidak ditemukan. Coba VIZZIO10.'
-                : 'Promo code not found. Try VIZZIO10.',
         );
     };
 
@@ -255,16 +226,7 @@ export default function Cart() {
         try {
             const results = [];
             for (const item of selectedItems) {
-                const payableAmount = appliedPromo
-                    ? Math.max(
-                          0,
-                          Math.round(
-                              item.numericPrice *
-                                  (1 - appliedPromo.discountPct / 100) *
-                                  100,
-                          ) / 100,
-                      )
-                    : item.numericPrice;
+                const payableAmount = item.numericPrice;
 
                 const res = await fetch(
                     `/models/${encodeURIComponent(item.id)}/pay`,
@@ -395,9 +357,19 @@ export default function Cart() {
                                 : 'Review 3D asset details, choose payment method, and download source files instantly.'}
                         </p>
                     </div>
-                    <span className="rounded-full border border-[#DCE4F0] bg-white px-3.5 py-1.5 text-xs font-bold text-td-blue dark:border-td-surface dark:bg-td-recessed dark:text-td-blue-bright">
-                        {cartCount} {lang === 'id' ? 'aset di keranjang' : 'items'}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                            href="/pesanan"
+                            className="inline-flex h-9 items-center rounded-full border border-[#DCE4F0] bg-white px-3.5 text-xs font-semibold text-td-canvas transition-colors hover:border-td-blue dark:border-td-surface dark:bg-td-recessed dark:text-td-ink"
+                        >
+                            {lang === 'id'
+                                ? 'Aset Saya & Riwayat'
+                                : 'My Assets & Orders'}
+                        </Link>
+                        <span className="rounded-full border border-[#DCE4F0] bg-white px-3.5 py-1.5 text-xs font-bold text-td-blue dark:border-td-surface dark:bg-td-recessed dark:text-td-blue-bright">
+                            {cartCount} {lang === 'id' ? 'aset di keranjang' : 'items'}
+                        </span>
+                    </div>
                 </div>
 
                 {errorText && (
@@ -790,39 +762,6 @@ export default function Cart() {
                                         : 'Order Summary'}
                                 </h2>
 
-                                {/* Promo Code Form */}
-                                <form
-                                    onSubmit={handleApplyPromo}
-                                    className="mt-4 flex gap-2"
-                                >
-                                    <input
-                                        type="text"
-                                        value={promoInput}
-                                        onChange={(e) =>
-                                            setPromoInput(e.target.value)
-                                        }
-                                        placeholder="Kode promo (VIZZIO10)"
-                                        className="h-9 min-w-0 flex-1 rounded-xl border border-[#C5D3E6] bg-[#F7FAFE] px-3 text-xs font-semibold uppercase focus:border-td-blue focus:outline-none dark:border-td-steel dark:bg-td-canvas"
-                                    />
-                                    <button
-                                        type="submit"
-                                        className="inline-flex h-9 shrink-0 cursor-pointer items-center rounded-xl border border-[#C5D3E6] bg-[#F4F7FB] px-3 text-xs font-semibold text-td-canvas hover:border-td-blue dark:border-td-steel dark:bg-td-surface dark:text-td-ink"
-                                    >
-                                        {lang === 'id' ? 'Pakai' : 'Apply'}
-                                    </button>
-                                </form>
-                                {promoFeedback && (
-                                    <p
-                                        className={`mt-1.5 text-[11px] font-medium ${
-                                            appliedPromo
-                                                ? 'text-[#16A34A]'
-                                                : 'text-td-steel dark:text-td-text-soft'
-                                        }`}
-                                    >
-                                        {promoFeedback}
-                                    </p>
-                                )}
-
                                 <dl className="mt-4 space-y-2.5 border-t border-[#EDF2F8] pt-4 text-xs sm:text-sm dark:border-td-surface">
                                     <div className="flex items-center justify-between">
                                         <dt className="text-td-steel dark:text-td-text">
@@ -842,16 +781,6 @@ export default function Cart() {
                                             {formatRupiah(subtotal)}
                                         </dd>
                                     </div>
-                                    {discountAmount > 0 && (
-                                        <div className="flex items-center justify-between text-[#16A34A]">
-                                            <dt>
-                                                Diskon ({appliedPromo.code})
-                                            </dt>
-                                            <dd className="font-semibold">
-                                                -{formatRupiah(discountAmount)}
-                                            </dd>
-                                        </div>
-                                    )}
                                     <div className="flex items-center justify-between">
                                         <dt className="text-td-steel dark:text-td-text">
                                             {lang === 'id'

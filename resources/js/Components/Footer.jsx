@@ -61,25 +61,25 @@ const SOCIAL_LINKS = [
 const MARQUEE_ITEMS = {
     id: [
         'ThreeDimensions',
-        'Blender Models (.blend)',
-        '26.2K Assets',
-        '9.75M Downloads',
-        '2.34M Artists',
-        'Sculpture',
-        'Character',
+        'Blender (.blend)',
+        'WebGL (.glb / .gltf)',
+        '4K PBR Textures',
+        'Royalty-Free Commercial',
+        'FBX · OBJ · STL',
+        'Tops & Jackets',
         'Interior Design',
-        'Abstract',
+        'Footwear & Gear',
     ],
     en: [
         'ThreeDimensions',
-        'Blender Models (.blend)',
-        '26.2K Assets',
-        '9.75M Downloads',
-        '2.34M Artists',
-        'Sculpture',
-        'Character',
+        'Blender (.blend)',
+        'WebGL (.glb / .gltf)',
+        '4K PBR Textures',
+        'Royalty-Free Commercial',
+        'FBX · OBJ · STL',
+        'Tops & Jackets',
         'Interior Design',
-        'Abstract',
+        'Footwear & Gear',
     ],
 };
 
@@ -362,12 +362,22 @@ export default function Footer({
                                 </li>
                                 <li>
                                     <Link
-                                        href="/bantuan"
+                                        href="/syarat-ketentuan"
                                         className="inline-flex min-h-9 items-center text-xs font-medium text-td-steel/90 transition-colors hover:text-td-blue sm:min-h-10 sm:text-sm dark:text-td-text-soft dark:hover:text-td-blue-bright"
                                     >
                                         {lang === 'id'
-                                            ? 'Lisensi Komersial'
-                                            : 'Commercial License'}
+                                            ? 'Syarat & Lisensi'
+                                            : 'Terms & License'}
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        href="/privasi"
+                                        className="inline-flex min-h-9 items-center text-xs font-medium text-td-steel/90 transition-colors hover:text-td-blue sm:min-h-10 sm:text-sm dark:text-td-text-soft dark:hover:text-td-blue-bright"
+                                    >
+                                        {lang === 'id'
+                                            ? 'Kebijakan Privasi'
+                                            : 'Privacy Policy'}
                                     </Link>
                                 </li>
                             </ul>

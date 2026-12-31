@@ -150,6 +150,36 @@ Route::get('/tentang', function (): Response {
     ]);
 })->name('about');
 
+Route::get('/privasi', function (): Response {
+    $siteSettings = PaymentSetting::loadSiteSettings();
+
+    return Inertia::render('PrivacyPolicy', [
+        'siteSettings' => $siteSettings,
+    ])->withViewData([
+        'seo' => SeoHelper::legal(
+            'Kebijakan Privasi',
+            "Kebijakan privasi resmi {$siteSettings['site_name']} mengenai perlindungan data akun, Google OAuth, pembayaran ZannPay, dan keamanan aset digital.",
+            url('/privasi'),
+            $siteSettings,
+        ),
+    ]);
+})->name('privacy');
+
+Route::get('/syarat-ketentuan', function (): Response {
+    $siteSettings = PaymentSetting::loadSiteSettings();
+
+    return Inertia::render('TermsOfService', [
+        'siteSettings' => $siteSettings,
+    ])->withViewData([
+        'seo' => SeoHelper::legal(
+            'Syarat & Ketentuan',
+            "Syarat ketentuan layanan dan lisensi komersial aset 3D {$siteSettings['site_name']}.",
+            url('/syarat-ketentuan'),
+            $siteSettings,
+        ),
+    ]);
+})->name('terms');
+
 Route::get('/lengkapi-profil', [AuthController::class, 'showCompleteProfile'])->name('profile.complete');
 Route::post('/lengkapi-profil', [AuthController::class, 'storeCompleteProfile'])
     ->middleware('throttle:10,1')
@@ -159,6 +189,13 @@ Route::post('/lengkapi-profil/batal', [AuthController::class, 'cancelCompletePro
     ->name('profile.complete.cancel');
 
 Route::middleware('auth')->group(function (): void {
+    Route::get('/profil', [AuthController::class, 'showProfile'])->name('profile.edit');
+    Route::patch('/profil', [AuthController::class, 'updateProfile'])
+        ->middleware('throttle:15,1')
+        ->name('profile.update');
+    Route::put('/profil/password', [AuthController::class, 'updatePassword'])
+        ->middleware('throttle:10,1')
+        ->name('profile.password');
     Route::get('/pesanan', [ModelCheckoutController::class, 'history'])->name('orders.index');
     Route::get('/cart', fn (): Response => Inertia::render('Cart'))->name('cart.index');
     Route::get('/models/{id}/checkout', [ModelCheckoutController::class, 'show'])->name('models.checkout');

@@ -192,6 +192,26 @@ class SeoHelper
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $siteSettings
+     * @return array<string, mixed>
+     */
+    public static function legal(string $pageTitle, string $description, string $canonical, array $siteSettings): array
+    {
+        $siteName = (string) ($siteSettings['site_name'] ?? 'ThreeDimensions');
+
+        return [
+            'title' => "{$pageTitle} | {$siteName}",
+            'description' => $description,
+            'canonical' => $canonical,
+            'ogType' => 'website',
+            'ogImage' => url('/favicon.svg'),
+            'siteName' => $siteName,
+            'robots' => 'index, follow, max-image-preview:large',
+            'jsonLd' => [],
+        ];
+    }
+
     public static function sitemapXml(): string
     {
         $staticUrls = [
@@ -212,6 +232,18 @@ class SeoHelper
                 'lastmod' => now()->toAtomString(),
                 'changefreq' => 'monthly',
                 'priority' => '0.7',
+            ],
+            [
+                'loc' => url('/privasi'),
+                'lastmod' => now()->toAtomString(),
+                'changefreq' => 'yearly',
+                'priority' => '0.5',
+            ],
+            [
+                'loc' => url('/syarat-ketentuan'),
+                'lastmod' => now()->toAtomString(),
+                'changefreq' => 'yearly',
+                'priority' => '0.5',
             ],
         ];
 
@@ -271,6 +303,7 @@ class SeoHelper
             'Disallow: /forgot-password',
             'Disallow: /reset-password',
             'Disallow: /lengkapi-profil',
+            'Disallow: /profil',
             'Disallow: /pesanan',
             'Disallow: /cart',
             'Disallow: /api/',
