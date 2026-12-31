@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { applyStudioSceneBackground } from '../utils/studioBackdrop';
+import {
+    applyStudioSceneBackground,
+    isRoomBackdrop,
+} from '../utils/studioBackdrop';
 
 function createFallbackGroup() {
     const group = new THREE.Group();
@@ -156,7 +159,7 @@ export default function ThreeViewer({
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.15;
         renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.shadowMap.type = THREE.PCFShadowMap;
         renderer.domElement.style.display = 'block';
         container.innerHTML = '';
         container.appendChild(renderer.domElement);
@@ -192,6 +195,8 @@ export default function ThreeViewer({
         );
         keyLight.position.set(4, 6, 4);
         keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(1024, 1024);
+        keyLight.shadow.bias = -0.0005;
         scene.add(keyLight);
 
         const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.9);
@@ -202,12 +207,23 @@ export default function ThreeViewer({
         rimLight.position.set(-2, 4, -4);
         scene.add(rimLight);
 
+        const isRoom = isRoomBackdrop(viewerConfig?.background);
         const gridColor = theme === 'dark' ? 0x364154 : 0xc5d3e6;
         const grid = new THREE.GridHelper(8, 16, gridColor, gridColor);
         grid.position.y = -0.8;
         grid.material.opacity = 0.28;
         grid.material.transparent = true;
+        grid.visible = !isRoom;
         scene.add(grid);
+
+        const shadowFloorGeo = new THREE.PlaneGeometry(14, 14);
+        const shadowFloorMat = new THREE.ShadowMaterial({ opacity: 0.22 });
+        const shadowFloor = new THREE.Mesh(shadowFloorGeo, shadowFloorMat);
+        shadowFloor.rotation.x = -Math.PI / 2;
+        shadowFloor.position.y = -1.28;
+        shadowFloor.receiveShadow = true;
+        shadowFloor.visible = isRoom;
+        scene.add(shadowFloor);
 
         wireframeMatRef.current = new THREE.MeshBasicMaterial({
             color: 0x458dcc,
@@ -374,6 +390,11 @@ export default function ThreeViewer({
             clayMatRef.current?.dispose();
             grid.geometry.dispose();
             grid.material.dispose();
+            shadowFloorGeo.dispose();
+            shadowFloorMat.dispose();
+            if (scene.background && scene.background.isTexture) {
+                scene.background.dispose();
+            }
             renderer.dispose();
 
             if (renderer.domElement.parentNode === container) {

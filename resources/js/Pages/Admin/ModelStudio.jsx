@@ -1,16 +1,20 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Suspense, lazy, useEffect, useState } from 'react';
 import AdminLayout from '../../Layouts/AdminLayout';
-import { STUDIO_BG_TEMPLATES } from '../../utils/studioBackdrop';
+import {
+    STUDIO_BG_TEMPLATES,
+    STUDIO_SOLID_COLORS,
+} from '../../utils/studioBackdrop';
 
 const AdminThreeStudio = lazy(
     () => import('../../Components/Admin/AdminThreeStudio'),
 );
 
-const BG_PRESETS = [
-    { id: 'transparent', label: 'Transparan', swatch: 'transparent' },
-    { id: '#181C24', label: 'Canvas Dark', swatch: '#181C24' },
-    { id: '#FFFFFF', label: 'Pure White', swatch: '#FFFFFF' },
+const TEMPLATE_FILTERS = [
+    { id: 'all', label: 'Semua' },
+    { id: 'fashion', label: 'Ruang Pakaian' },
+    { id: 'room', label: 'Ruang Interior' },
+    { id: 'gradient', label: 'Gradien' },
 ];
 
 function getCsrfToken() {
@@ -48,6 +52,7 @@ export default function ModelStudio({ model: initialModel, categories = [] }) {
     const { auth } = usePage().props;
     const [model, setModel] = useState(initialModel);
     const [studioTab, setStudioTab] = useState('transform');
+    const [templateFilter, setTemplateFilter] = useState('all');
 
     const [editTitle, setEditTitle] = useState(initialModel.title || '');
     const [editCategoryId, setEditCategoryId] = useState(
@@ -883,84 +888,66 @@ export default function ModelStudio({ model: initialModel, categories = [] }) {
                                                 <div>
                                                     <div className="flex items-center justify-between gap-2">
                                                         <p className="text-[11px] font-bold">
-                                                            5 Template Studio (BG + Cahaya)
+                                                            Template Studio &amp; Ruangan ({STUDIO_BG_TEMPLATES.length})
                                                         </p>
                                                         <span className="text-[10px] font-medium text-td-steel dark:text-td-text-soft">
                                                             Ikut terekam di thumbnail
                                                         </span>
                                                     </div>
-                                                    <div className="mt-2 grid grid-cols-1 gap-2">
-                                                        {STUDIO_BG_TEMPLATES.map(
-                                                            (tpl) => {
-                                                                const isSelected =
-                                                                    viewerConfig.background ===
-                                                                    tpl.id;
-                                                                return (
-                                                                    <button
-                                                                        key={
-                                                                            tpl.id
-                                                                        }
-                                                                        type="button"
-                                                                        onClick={() =>
-                                                                            setViewerConfig(
-                                                                                (
-                                                                                    prev,
-                                                                                ) => ({
-                                                                                    ...prev,
-                                                                                    background:
-                                                                                        tpl.id,
-                                                                                    ambientIntensity:
-                                                                                        tpl.ambientIntensity,
-                                                                                    directionalIntensity:
-                                                                                        tpl.directionalIntensity,
-                                                                                }),
-                                                                            )
-                                                                        }
-                                                                        className={`flex cursor-pointer items-center gap-3 rounded-xl border p-2 text-left transition-all ${
-                                                                            isSelected
-                                                                                ? 'border-td-blue-bright bg-[#EEF5FC] ring-1 ring-td-blue-bright dark:bg-td-blue/20'
-                                                                                : 'border-[#DCE4F0] bg-white hover:border-td-blue/60 dark:border-td-surface dark:bg-td-recessed dark:hover:border-td-blue-bright/60'
-                                                                        }`}
-                                                                    >
-                                                                        <span
-                                                                            className="h-8 w-11 shrink-0 rounded-lg border border-[#C5D3E6]/80 shadow-2xs dark:border-td-steel/60"
-                                                                            style={{
-                                                                                background: `radial-gradient(circle at 50% 44%, ${tpl.inner} 0%, ${tpl.mid} 55%, ${tpl.outer} 100%)`,
-                                                                            }}
-                                                                        />
-                                                                        <div className="min-w-0 flex-1">
-                                                                            <p className="truncate text-xs font-bold text-td-canvas dark:text-td-ink">
-                                                                                {
-                                                                                    tpl.label
-                                                                                }
-                                                                            </p>
-                                                                            <p className="truncate text-[10px] text-td-steel dark:text-td-text-soft">
-                                                                                {
-                                                                                    tpl.subtitle
-                                                                                }
-                                                                            </p>
-                                                                        </div>
-                                                                        {isSelected && (
-                                                                            <span className="shrink-0 rounded-md bg-td-blue-bright px-1.5 py-0.5 text-[9px] font-bold text-td-canvas">
-                                                                                Aktif
-                                                                            </span>
-                                                                        )}
-                                                                    </button>
-                                                                );
-                                                            },
+
+                                                    {/* Category Filter Pills */}
+                                                    <div className="mt-2 flex flex-wrap gap-1">
+                                                        {TEMPLATE_FILTERS.map(
+                                                            (filter) => (
+                                                                <button
+                                                                    key={
+                                                                        filter.id
+                                                                    }
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        setTemplateFilter(
+                                                                            filter.id,
+                                                                        )
+                                                                    }
+                                                                    className={`cursor-pointer rounded-md px-2 py-1 text-[10px] font-semibold transition-colors ${
+                                                                        templateFilter ===
+                                                                        filter.id
+                                                                            ? 'bg-td-blue-bright text-td-canvas'
+                                                                            : 'border border-[#DCE4F0] bg-white text-td-steel hover:border-td-blue dark:border-td-surface dark:bg-td-recessed dark:text-td-text-soft'
+                                                                    }`}
+                                                                >
+                                                                    {
+                                                                        filter.label
+                                                                    }
+                                                                </button>
+                                                            ),
                                                         )}
                                                     </div>
-                                                </div>
 
-                                                <div className="border-t border-[#EDF2F8] pt-3 dark:border-td-surface">
-                                                    <p className="text-[11px] font-bold">
-                                                        Warna Polos / Transparan
-                                                    </p>
-                                                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                                                        {BG_PRESETS.map(
-                                                            (bg) => (
+                                                    <div className="mt-2 max-h-[280px] space-y-1.5 overflow-y-auto pr-1">
+                                                        {STUDIO_BG_TEMPLATES.filter(
+                                                            (tpl) =>
+                                                                templateFilter ===
+                                                                    'all' ||
+                                                                tpl.category ===
+                                                                    templateFilter,
+                                                        ).map((tpl) => {
+                                                            const isSelected =
+                                                                viewerConfig.background ===
+                                                                tpl.id;
+                                                            const swatchStyle =
+                                                                tpl.kind ===
+                                                                'room'
+                                                                    ? {
+                                                                          background:
+                                                                              tpl.previewCss,
+                                                                      }
+                                                                    : {
+                                                                          background: `radial-gradient(circle at 50% 44%, ${tpl.inner} 0%, ${tpl.mid} 55%, ${tpl.outer} 100%)`,
+                                                                      };
+                                                            return (
                                                                 <button
-                                                                    key={bg.id}
+                                                                    key={tpl.id}
                                                                     type="button"
                                                                     onClick={() =>
                                                                         setViewerConfig(
@@ -969,34 +956,153 @@ export default function ModelStudio({ model: initialModel, categories = [] }) {
                                                                             ) => ({
                                                                                 ...prev,
                                                                                 background:
-                                                                                    bg.id,
+                                                                                    tpl.id,
+                                                                                ambientIntensity:
+                                                                                    tpl.ambientIntensity,
+                                                                                directionalIntensity:
+                                                                                    tpl.directionalIntensity,
                                                                             }),
                                                                         )
                                                                     }
-                                                                    className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-semibold ${
-                                                                        viewerConfig.background ===
-                                                                        bg.id
-                                                                            ? 'border-td-blue-bright bg-[#EEF5FC] text-td-blue dark:bg-td-blue/20 dark:text-td-blue-bright'
-                                                                            : 'border-[#DCE4F0] bg-white text-td-steel dark:border-td-surface dark:bg-td-recessed dark:text-td-text'
+                                                                    className={`flex w-full cursor-pointer items-center gap-3 rounded-xl border p-2 text-left transition-all ${
+                                                                        isSelected
+                                                                            ? 'border-td-blue-bright bg-[#EEF5FC] ring-1 ring-td-blue-bright dark:bg-td-blue/20'
+                                                                            : 'border-[#DCE4F0] bg-white hover:border-td-blue/60 dark:border-td-surface dark:bg-td-recessed dark:hover:border-td-blue-bright/60'
                                                                     }`}
                                                                 >
                                                                     <span
-                                                                        className="h-3.5 w-3.5 rounded-full border border-[#C5D3E6]"
-                                                                        style={{
+                                                                        className="relative h-9 w-12 shrink-0 overflow-hidden rounded-lg border border-[#C5D3E6]/80 shadow-2xs dark:border-td-steel/60"
+                                                                        style={
+                                                                            swatchStyle
+                                                                        }
+                                                                    >
+                                                                        {tpl.kind ===
+                                                                            'room' && (
+                                                                            <span className="absolute inset-x-0 bottom-0 h-[1px] bg-white/40" />
+                                                                        )}
+                                                                    </span>
+                                                                    <div className="min-w-0 flex-1">
+                                                                        <div className="flex items-center gap-1.5">
+                                                                            <p className="truncate text-xs font-bold text-td-canvas dark:text-td-ink">
+                                                                                {
+                                                                                    tpl.label
+                                                                                }
+                                                                            </p>
+                                                                            {tpl.kind ===
+                                                                                'room' && (
+                                                                                <span className="shrink-0 rounded bg-[#E2ECF9] px-1 py-0.5 text-[9px] font-bold text-td-blue dark:bg-td-blue/25 dark:text-td-blue-bright">
+                                                                                    3D Room
+                                                                                </span>
+                                                                            )}
+                                                                        </div>
+                                                                        <p className="truncate text-[10px] text-td-steel dark:text-td-text-soft">
+                                                                            {
+                                                                                tpl.subtitle
+                                                                            }
+                                                                        </p>
+                                                                    </div>
+                                                                    {isSelected && (
+                                                                        <span className="shrink-0 rounded-md bg-td-blue-bright px-1.5 py-0.5 text-[9px] font-bold text-td-canvas">
+                                                                            Aktif
+                                                                        </span>
+                                                                    )}
+                                                                </button>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                </div>
+
+                                                <div className="border-t border-[#EDF2F8] pt-3 dark:border-td-surface">
+                                                    <div className="flex items-center justify-between gap-2">
+                                                        <p className="text-[11px] font-bold">
+                                                            Warna Polos &amp; Custom
+                                                        </p>
+                                                        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#DCE4F0] bg-white px-2 py-1 text-[10px] font-semibold text-td-canvas hover:border-td-blue dark:border-td-surface dark:bg-td-recessed dark:text-td-ink">
+                                                            <input
+                                                                type="color"
+                                                                value={
+                                                                    /^#[0-9A-Fa-f]{6}$/.test(
+                                                                        String(
+                                                                            viewerConfig.background ||
+                                                                                '',
+                                                                        ),
+                                                                    )
+                                                                        ? viewerConfig.background
+                                                                        : '#181C24'
+                                                                }
+                                                                onChange={(e) =>
+                                                                    setViewerConfig(
+                                                                        (
+                                                                            prev,
+                                                                        ) => ({
+                                                                            ...prev,
                                                                             background:
-                                                                                bg.swatch ===
-                                                                                'transparent'
-                                                                                    ? 'repeating-conic-gradient(#cbd5e1 0% 25%, #fff 0% 50%) 50% / 8px 8px'
-                                                                                    : bg.swatch,
-                                                                        }}
-                                                                    />
-                                                                    <span>
-                                                                        {
+                                                                                e.target.value.toUpperCase(),
+                                                                        }),
+                                                                    )
+                                                                }
+                                                                className="h-4 w-4 cursor-pointer rounded border-0 bg-transparent p-0"
+                                                            />
+                                                            <span>
+                                                                Pilih Warna Bebas
+                                                            </span>
+                                                        </label>
+                                                    </div>
+                                                    <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                                                        {STUDIO_SOLID_COLORS.map(
+                                                            (bg) => {
+                                                                const isSelected =
+                                                                    String(
+                                                                        viewerConfig.background ||
+                                                                            '',
+                                                                    ).toUpperCase() ===
+                                                                    String(
+                                                                        bg.id,
+                                                                    ).toUpperCase();
+                                                                return (
+                                                                    <button
+                                                                        key={
+                                                                            bg.id
+                                                                        }
+                                                                        type="button"
+                                                                        title={
                                                                             bg.label
                                                                         }
-                                                                    </span>
-                                                                </button>
-                                                            ),
+                                                                        onClick={() =>
+                                                                            setViewerConfig(
+                                                                                (
+                                                                                    prev,
+                                                                                ) => ({
+                                                                                    ...prev,
+                                                                                    background:
+                                                                                        bg.id,
+                                                                                }),
+                                                                            )
+                                                                        }
+                                                                        className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left text-[10px] font-semibold transition-all ${
+                                                                            isSelected
+                                                                                ? 'border-td-blue-bright bg-[#EEF5FC] text-td-blue ring-1 ring-td-blue-bright dark:bg-td-blue/20 dark:text-td-blue-bright'
+                                                                                : 'border-[#DCE4F0] bg-white text-td-steel hover:border-td-blue/60 dark:border-td-surface dark:bg-td-recessed dark:text-td-text'
+                                                                        }`}
+                                                                    >
+                                                                        <span
+                                                                            className="h-3.5 w-3.5 shrink-0 rounded-full border border-[#C5D3E6]"
+                                                                            style={{
+                                                                                background:
+                                                                                    bg.swatch ===
+                                                                                    'transparent'
+                                                                                        ? 'repeating-conic-gradient(#cbd5e1 0% 25%, #fff 0% 50%) 50% / 8px 8px'
+                                                                                        : bg.swatch,
+                                                                            }}
+                                                                        />
+                                                                        <span className="truncate">
+                                                                            {
+                                                                                bg.label
+                                                                            }
+                                                                        </span>
+                                                                    </button>
+                                                                );
+                                                            },
                                                         )}
                                                     </div>
                                                 </div>
