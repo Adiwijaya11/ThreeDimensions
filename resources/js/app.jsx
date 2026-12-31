@@ -11,6 +11,9 @@ createInertiaApp({
     },
     setup({ el, App, props }) {
         createRoot(el).render(<App {...props} />);
+        if (typeof window !== 'undefined' && typeof window.__tdDismissPreloader === 'function') {
+            window.__tdDismissPreloader();
+        }
     },
     progress: {
         color: '#458DCC',
