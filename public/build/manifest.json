@@ -1,6 +1,6 @@
 {
-  "_GLTFLoader-BMm-CZbd.js": {
-    "file": "assets/GLTFLoader-BMm-CZbd.js",
+  "_GLTFLoader-BIYCpXHD.js": {
+    "file": "assets/GLTFLoader-BIYCpXHD.js",
     "name": "GLTFLoader",
     "imports": [
       "resources/js/app.jsx"
@@ -91,7 +91,7 @@
     "src": "_sora-700-normal-BKPfQAnC.woff"
   },
   "resources/css/app.css": {
-    "file": "assets/app-dp30AOgE.css",
+    "file": "assets/app-B3OD6qPC.css",
     "name": "app",
     "names": [
       "app.css"
@@ -100,27 +100,27 @@
     "isEntry": true
   },
   "resources/js/Components/Admin/AdminThreeStudio.jsx": {
-    "file": "assets/AdminThreeStudio-Be0vpYGD.js",
+    "file": "assets/AdminThreeStudio-C0kLiqLG.js",
     "name": "AdminThreeStudio",
     "src": "resources/js/Components/Admin/AdminThreeStudio.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_GLTFLoader-BMm-CZbd.js"
+      "_GLTFLoader-BIYCpXHD.js"
     ]
   },
   "resources/js/Components/ThreeViewer.jsx": {
-    "file": "assets/ThreeViewer-CbgEK4ph.js",
+    "file": "assets/ThreeViewer-rXMFDVY9.js",
     "name": "ThreeViewer",
     "src": "resources/js/Components/ThreeViewer.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_GLTFLoader-BMm-CZbd.js"
+      "_GLTFLoader-BIYCpXHD.js"
     ]
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-CUD6YAKI.js",
+    "file": "assets/app-DYKk3ChH.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,

@@ -580,7 +580,7 @@ export default function ModelDetail({ modelId }) {
             : autoRealFeatures;
 
     return (
-        <div className="min-h-dvh bg-white pb-28 text-td-canvas transition-colors duration-300 sm:pb-0 dark:bg-td-canvas dark:text-td-ink">
+        <div className="min-h-dvh bg-white pb-36 text-td-canvas transition-colors duration-300 sm:pb-0 dark:bg-td-canvas dark:text-td-ink">
             <Head title={model.title} />
 
             <Navbar

@@ -387,7 +387,7 @@ export default function ThreeDChatbot({
 
     const quickPrompts = lang === 'id' ? QUICK_PROMPTS_ID : QUICK_PROMPTS_EN;
     const launcherPosClass = liftOnMobile
-        ? 'bottom-22 right-4 sm:bottom-6 sm:right-6'
+        ? 'bottom-[138px] right-3.5 sm:bottom-6 sm:right-6'
         : 'bottom-5 right-4 sm:bottom-6 sm:right-6';
     const panelPosClass =
         'inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:inset-x-auto sm:right-6 sm:bottom-24';
