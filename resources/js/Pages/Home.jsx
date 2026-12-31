@@ -34,45 +34,15 @@ export default function Home({
     const [loginPromptModel, setLoginPromptModel] = useState(null);
     const [isClosingLoginPrompt, setIsClosingLoginPrompt] = useState(false);
     const closeLoginTimerRef = useRef(null);
-    const cardsScrollRef = useRef(null);
     const [savedIds, setSavedIds] = useState([]);
 
     const scrollToCatalogViewport = () => {
         if (typeof window === 'undefined') {
             return;
         }
-        if (window.innerWidth >= 1024) {
-            const maxScroll = Math.max(
-                0,
-                document.documentElement.scrollHeight - window.innerHeight,
-            );
-            window.scrollTo({ top: maxScroll, behavior: 'smooth' });
-            if (cardsScrollRef.current) {
-                cardsScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-            return;
-        }
-        const catalog = document.getElementById('katalog-heading');
+        const catalog = document.getElementById('katalog-viewport');
         if (catalog) {
             catalog.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-    };
-
-    const handleCatalogHeaderWheel = (event) => {
-        if (
-            !cardsScrollRef.current ||
-            typeof window === 'undefined' ||
-            window.innerWidth < 1024
-        ) {
-            return;
-        }
-        const maxScroll = Math.max(
-            0,
-            document.documentElement.scrollHeight - window.innerHeight,
-        );
-        const atBottom = window.scrollY >= maxScroll - 4;
-        if (atBottom && event.deltaY > 0) {
-            cardsScrollRef.current.scrollTop += event.deltaY;
         }
     };
 
@@ -139,12 +109,6 @@ export default function Home({
 
     const handlePageChange = (page) => {
         setCurrentPage(page);
-        if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
-            if (cardsScrollRef.current) {
-                cardsScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-            return;
-        }
         const catalog = document.getElementById('katalog-heading');
         if (catalog) {
             catalog.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -335,26 +299,14 @@ export default function Home({
                     }}
                 />
 
-                {/* Locked Viewport Section on laptop/desktop (lg+); normal page scroll on mobile */}
-                <div
-                    id="katalog-viewport"
-                    className="lg:flex lg:h-[calc(100dvh-72px)] lg:flex-col lg:overflow-hidden"
-                >
-                    <div
-                        onWheel={handleCatalogHeaderWheel}
-                        className="bg-white lg:shrink-0 dark:bg-td-canvas"
-                    >
+                {/* Normal page scroll for categories & catalog */}
+                <div id="katalog-viewport" className="scroll-mt-20">
+                    <div className="bg-white dark:bg-td-canvas">
                         <BrowseCategories
                             categories={categories}
                             activeCategory={activeCategory}
                             onSelectCategory={(cat) => {
                                 setActiveCategory(cat);
-                                if (cardsScrollRef.current) {
-                                    cardsScrollRef.current.scrollTo({
-                                        top: 0,
-                                        behavior: 'smooth',
-                                    });
-                                }
                             }}
                             lang={lang}
                         />
@@ -400,11 +352,8 @@ export default function Home({
                         </div>
                     </div>
 
-                    {/* Scrollable Cards Area on laptop/desktop (lg+); normal flow on mobile */}
-                    <div
-                        ref={cardsScrollRef}
-                        className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:[scrollbar-width:none] lg:[&::-webkit-scrollbar]:hidden"
-                    >
+                    {/* Cards Area (normal page flow) */}
+                    <div>
                         <section
                             aria-labelledby="katalog-heading"
                             className="mx-auto max-w-[1480px] px-4 pt-3 pb-12 sm:px-6 sm:pt-4 sm:pb-16 lg:px-8"
