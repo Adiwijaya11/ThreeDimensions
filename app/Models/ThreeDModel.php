@@ -67,8 +67,10 @@ class ThreeDModel extends Model
             'rotation' => ['x' => 0, 'y' => 0, 'z' => 0],
             'scale' => 1,
             'background' => 'transparent',
-            'ambientIntensity' => 1.05,
-            'directionalIntensity' => 2.0,
+            'objectColor' => 'original',
+            'objectFinish' => 'original',
+            'ambientIntensity' => 0.45,
+            'directionalIntensity' => 1.85,
             'cameraPosition' => ['x' => 2.4, 'y' => 1.5, 'z' => 2.6],
             'cameraTarget' => ['x' => 0, 'y' => 0, 'z' => 0],
             'animation' => [

@@ -7,7 +7,6 @@ import {
     applyObjectAppearance,
     applyStudioSceneBackground,
     getStudioLightingProfile,
-    isRoomBackdrop,
 } from '../../utils/studioBackdrop';
 
 function inspectGltfScene(root, animations = []) {
@@ -103,7 +102,6 @@ export default function AdminThreeStudio({
     const sceneRef = useRef(null);
     const rendererRef = useRef(null);
     const gridRef = useRef(null);
-    const shadowFloorRef = useRef(null);
     const cameraRef = useRef(null);
     const controlsRef = useRef(null);
     const ambientRef = useRef(null);
@@ -233,25 +231,12 @@ export default function AdminThreeStudio({
         scene.add(rimLight);
         rimRef.current = rimLight;
 
-        const isInitialRoom = isRoomBackdrop(viewerConfig?.background);
         const grid = new THREE.GridHelper(8, 16, 0x485365, 0x334155);
         grid.position.y = -0.8;
         grid.material.opacity = 0.3;
         grid.material.transparent = true;
-        grid.visible = !isInitialRoom;
         scene.add(grid);
         gridRef.current = grid;
-
-        // Soft 3D shadow-receiving floor plane for room templates
-        const shadowFloorGeo = new THREE.PlaneGeometry(14, 14);
-        const shadowFloorMat = new THREE.ShadowMaterial({ opacity: 0.22 });
-        const shadowFloor = new THREE.Mesh(shadowFloorGeo, shadowFloorMat);
-        shadowFloor.rotation.x = -Math.PI / 2;
-        shadowFloor.position.y = -1.28;
-        shadowFloor.receiveShadow = true;
-        shadowFloor.visible = isInitialRoom;
-        scene.add(shadowFloor);
-        shadowFloorRef.current = shadowFloor;
 
         const pivot = new THREE.Group();
         pivotRef.current = pivot;
@@ -366,8 +351,6 @@ export default function AdminThreeStudio({
             });
             grid.geometry.dispose();
             grid.material.dispose();
-            shadowFloorGeo.dispose();
-            shadowFloorMat.dispose();
             envRT.dispose();
             renderer.dispose();
             if (renderer.domElement.parentNode === container) {
@@ -421,13 +404,8 @@ export default function AdminThreeStudio({
             rendererRef.current.toneMappingExposure = profile.exposure;
         }
 
-        const isRoom = isRoomBackdrop(viewerConfig.background);
         if (sceneRef.current) {
-            applyStudioSceneBackground(
-                THREE,
-                sceneRef.current,
-                viewerConfig.background,
-            );
+            applyStudioSceneBackground(THREE, sceneRef.current);
             sceneRef.current.environmentIntensity = profile.envIntensity;
         }
         if (pivotRef.current) {
@@ -437,12 +415,6 @@ export default function AdminThreeStudio({
                 viewerConfig.objectColor,
                 viewerConfig.objectFinish,
             );
-        }
-        if (shadowFloorRef.current) {
-            shadowFloorRef.current.visible = isRoom;
-        }
-        if (gridRef.current) {
-            gridRef.current.visible = !isRoom;
         }
     }, [viewerConfig]);
 

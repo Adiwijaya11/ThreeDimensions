@@ -7,7 +7,6 @@ import {
     applyObjectAppearance,
     applyStudioSceneBackground,
     getStudioLightingProfile,
-    isRoomBackdrop,
 } from '../utils/studioBackdrop';
 
 function createFallbackGroup() {
@@ -229,23 +228,12 @@ export default function ThreeViewer({
         rimLight.position.set(-2.6, 3.8, -3.8);
         scene.add(rimLight);
 
-        const isRoom = isRoomBackdrop(viewerConfig?.background);
         const gridColor = theme === 'dark' ? 0x364154 : 0xc5d3e6;
         const grid = new THREE.GridHelper(8, 16, gridColor, gridColor);
         grid.position.y = -0.8;
         grid.material.opacity = 0.28;
         grid.material.transparent = true;
-        grid.visible = !isRoom;
         scene.add(grid);
-
-        const shadowFloorGeo = new THREE.PlaneGeometry(14, 14);
-        const shadowFloorMat = new THREE.ShadowMaterial({ opacity: 0.22 });
-        const shadowFloor = new THREE.Mesh(shadowFloorGeo, shadowFloorMat);
-        shadowFloor.rotation.x = -Math.PI / 2;
-        shadowFloor.position.y = -1.28;
-        shadowFloor.receiveShadow = true;
-        shadowFloor.visible = isRoom;
-        scene.add(shadowFloor);
 
         wireframeMatRef.current = new THREE.MeshBasicMaterial({
             color: 0x458dcc,
@@ -418,8 +406,6 @@ export default function ThreeViewer({
             clayMatRef.current?.dispose();
             grid.geometry.dispose();
             grid.material.dispose();
-            shadowFloorGeo.dispose();
-            shadowFloorMat.dispose();
             envRT.dispose();
             if (scene.background && scene.background.isTexture) {
                 scene.background.dispose();
