@@ -157,6 +157,38 @@ html.theme-transitioning *::after {
     animation: alertShake 380ms ease-out;
 }
 
+@keyframes tdTitleGlide {
+    0%,
+    14% {
+        transform: translateX(0);
+    }
+    46%,
+    62% {
+        transform: translateX(var(--td-marquee-dist, 0px));
+    }
+    94%,
+    100% {
+        transform: translateX(0);
+    }
+}
+
+.td-title-marquee {
+    display: inline-block;
+    white-space: nowrap;
+    will-change: transform;
+    animation: tdTitleGlide var(--td-marquee-duration, 9s) ease-in-out infinite;
+}
+
+.group:hover .td-title-marquee {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .td-title-marquee {
+        animation: none;
+    }
+}
+
 .td-form-scroll {
     -ms-overflow-style: none;
     scrollbar-width: none;

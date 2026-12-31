@@ -1,6 +1,66 @@
 import { Link, router, usePage } from '@inertiajs/react';
+import { useEffect, useRef, useState } from 'react';
 import { useCart } from '../hooks/useCart';
 import { flyToCart } from '../utils/flyToCart';
+
+function MarqueeTitle({ text }) {
+    const containerRef = useRef(null);
+    const textRef = useRef(null);
+    const [overflowPx, setOverflowPx] = useState(0);
+
+    useEffect(() => {
+        const container = containerRef.current;
+        const textEl = textRef.current;
+        if (!container || !textEl) {
+            return;
+        }
+
+        const measure = () => {
+            const diff = Math.ceil(textEl.scrollWidth - container.clientWidth);
+            setOverflowPx(diff > 3 ? diff + 6 : 0);
+        };
+
+        measure();
+        const ro = new ResizeObserver(measure);
+        ro.observe(container);
+        return () => ro.disconnect();
+    }, [text]);
+
+    const durationSec = Math.max(7, Math.min(18, 5 + overflowPx / 18));
+
+    return (
+        <h3
+            ref={containerRef}
+            title={text}
+            className="mt-1 overflow-hidden whitespace-nowrap text-[13px] leading-snug font-bold text-td-canvas transition-colors duration-200 group-hover:text-td-blue sm:text-base dark:text-td-ink dark:group-hover:text-td-blue-bright"
+            style={
+                overflowPx > 0
+                    ? {
+                          maskImage:
+                              'linear-gradient(to right, black 0%, black 90%, transparent 100%)',
+                          WebkitMaskImage:
+                              'linear-gradient(to right, black 0%, black 90%, transparent 100%)',
+                      }
+                    : undefined
+            }
+        >
+            <span
+                ref={textRef}
+                className={overflowPx > 0 ? 'td-title-marquee' : 'inline-block'}
+                style={
+                    overflowPx > 0
+                        ? {
+                              '--td-marquee-dist': `-${overflowPx}px`,
+                              '--td-marquee-duration': `${durationSec.toFixed(1)}s`,
+                          }
+                        : undefined
+                }
+            >
+                {text}
+            </span>
+        </h3>
+    );
+}
 
 function StarIcon({ filled = true, size = 12 }) {
     return (
@@ -332,9 +392,7 @@ export default function ModelCard({
                     </div>
 
                     <Link href={`/models/${model.id}`} className="block">
-                        <h3 className="mt-1 line-clamp-1 text-[13px] leading-snug font-bold text-td-canvas transition-colors duration-200 group-hover:text-td-blue sm:text-base dark:text-td-ink dark:group-hover:text-td-blue-bright">
-                            {model.title}
-                        </h3>
+                        <MarqueeTitle text={model.title} />
                     </Link>
                     {model.fileSize && (
                         <p className="mt-0.5 text-[10px] font-medium text-td-steel sm:text-xs dark:text-td-text-soft">
