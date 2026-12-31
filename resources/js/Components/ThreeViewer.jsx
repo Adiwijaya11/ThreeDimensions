@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
+    applyObjectAppearance,
     applyStudioSceneBackground,
+    getStudioLightingProfile,
     isRoomBackdrop,
 } from '../utils/studioBackdrop';
 
@@ -153,16 +156,25 @@ export default function ThreeViewer({
             alpha: true,
             powerPreference: 'high-performance',
         });
+        const profile = getStudioLightingProfile(viewerConfig?.background);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(width, height);
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.15;
+        renderer.toneMappingExposure = profile.exposure;
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFShadowMap;
         renderer.domElement.style.display = 'block';
         container.innerHTML = '';
         container.appendChild(renderer.domElement);
+
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        const roomEnv = new RoomEnvironment();
+        const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
+        scene.environment = envRT.texture;
+        scene.environmentIntensity = profile.envIntensity;
+        roomEnv.dispose();
+        pmremGenerator.dispose();
 
         const controls = new OrbitControls(camera, renderer.domElement);
         controlsRef.current = controls;
@@ -182,29 +194,39 @@ export default function ThreeViewer({
         );
         controls.update();
 
-        // Studio lighting from persisted config
+        // Studio lighting from persisted config + backdrop profile
         const ambientLight = new THREE.AmbientLight(
             0xffffff,
-            Number(viewerConfig?.ambientIntensity ?? 1.05),
+            Number(viewerConfig?.ambientIntensity ?? 0.45),
         );
         scene.add(ambientLight);
 
-        const keyLight = new THREE.DirectionalLight(
-            0xffffff,
-            Number(viewerConfig?.directionalIntensity ?? 2.0),
+        const hemiLight = new THREE.HemisphereLight(
+            profile.hemiSkyColor,
+            profile.hemiGroundColor,
+            profile.hemiIntensity,
         );
-        keyLight.position.set(4, 6, 4);
+        scene.add(hemiLight);
+
+        const keyLight = new THREE.DirectionalLight(
+            profile.keyColor,
+            Number(viewerConfig?.directionalIntensity ?? 1.85),
+        );
+        keyLight.position.set(3.6, 5.8, 3.8);
         keyLight.castShadow = true;
         keyLight.shadow.mapSize.set(1024, 1024);
         keyLight.shadow.bias = -0.0005;
         scene.add(keyLight);
 
-        const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.9);
-        fillLight.position.set(-4, 3, 2);
+        const fillLight = new THREE.DirectionalLight(0xe6f0ff, 0.28);
+        fillLight.position.set(-4.2, 2.4, 2.6);
         scene.add(fillLight);
 
-        const rimLight = new THREE.DirectionalLight(0x458dcc, 1.2);
-        rimLight.position.set(-2, 4, -4);
+        const rimLight = new THREE.DirectionalLight(
+            profile.rimColor,
+            profile.rimIntensity,
+        );
+        rimLight.position.set(-2.6, 3.8, -3.8);
         scene.add(rimLight);
 
         const isRoom = isRoomBackdrop(viewerConfig?.background);
@@ -288,6 +310,12 @@ export default function ThreeViewer({
                     }
                     const modelRoot = gltf.scene;
                     normalizeAndStoreMaterials(modelRoot);
+                    applyObjectAppearance(
+                        THREE,
+                        modelRoot,
+                        viewerConfig?.objectColor,
+                        viewerConfig?.objectFinish,
+                    );
                     applyMaterialMode(
                         modelRoot,
                         viewModeRef.current,
@@ -392,6 +420,7 @@ export default function ThreeViewer({
             grid.material.dispose();
             shadowFloorGeo.dispose();
             shadowFloorMat.dispose();
+            envRT.dispose();
             if (scene.background && scene.background.isTexture) {
                 scene.background.dispose();
             }

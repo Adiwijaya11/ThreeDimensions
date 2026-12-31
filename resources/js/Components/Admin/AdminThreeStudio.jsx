@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
+    applyObjectAppearance,
     applyStudioSceneBackground,
+    getStudioLightingProfile,
     isRoomBackdrop,
 } from '../../utils/studioBackdrop';
 
@@ -105,6 +108,8 @@ export default function AdminThreeStudio({
     const controlsRef = useRef(null);
     const ambientRef = useRef(null);
     const directionalRef = useRef(null);
+    const rimRef = useRef(null);
+    const hemiRef = useRef(null);
     const mixerRef = useRef(null);
     const clipsRef = useRef([]);
     const actionRef = useRef(null);
@@ -152,15 +157,28 @@ export default function AdminThreeStudio({
             powerPreference: 'high-performance',
         });
         rendererRef.current = renderer;
+        const initialProfile = getStudioLightingProfile(
+            viewerConfig?.background,
+        );
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(width, height);
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.15;
+        renderer.toneMappingExposure = initialProfile.exposure;
         renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFShadowMap;
         renderer.domElement.style.display = 'block';
         container.innerHTML = '';
         container.appendChild(renderer.domElement);
+
+        // Realistic Studio IBL (Environment Reflections)
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        const roomEnv = new RoomEnvironment();
+        const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
+        scene.environment = envRT.texture;
+        scene.environmentIntensity = initialProfile.envIntensity;
+        roomEnv.dispose();
+        pmremGenerator.dispose();
 
         const controls = new OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
@@ -177,16 +195,24 @@ export default function AdminThreeStudio({
 
         const ambientLight = new THREE.AmbientLight(
             0xffffff,
-            viewerConfig?.ambientIntensity ?? 1.05,
+            viewerConfig?.ambientIntensity ?? 0.45,
         );
         scene.add(ambientLight);
         ambientRef.current = ambientLight;
 
-        const keyLight = new THREE.DirectionalLight(
-            0xffffff,
-            viewerConfig?.directionalIntensity ?? 2.0,
+        const hemiLight = new THREE.HemisphereLight(
+            initialProfile.hemiSkyColor,
+            initialProfile.hemiGroundColor,
+            initialProfile.hemiIntensity,
         );
-        keyLight.position.set(4, 6, 4);
+        scene.add(hemiLight);
+        hemiRef.current = hemiLight;
+
+        const keyLight = new THREE.DirectionalLight(
+            initialProfile.keyColor,
+            viewerConfig?.directionalIntensity ?? 1.85,
+        );
+        keyLight.position.set(3.6, 5.8, 3.8);
         keyLight.castShadow = true;
         keyLight.shadow.mapSize.set(1024, 1024);
         keyLight.shadow.bias = -0.0005;
@@ -195,13 +221,17 @@ export default function AdminThreeStudio({
         scene.add(keyLight);
         directionalRef.current = keyLight;
 
-        const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.85);
-        fillLight.position.set(-4, 3, 2);
+        const fillLight = new THREE.DirectionalLight(0xe6f0ff, 0.28);
+        fillLight.position.set(-4.2, 2.4, 2.6);
         scene.add(fillLight);
 
-        const rimLight = new THREE.DirectionalLight(0x458dcc, 1.0);
-        rimLight.position.set(-2, 4, -4);
+        const rimLight = new THREE.DirectionalLight(
+            initialProfile.rimColor,
+            initialProfile.rimIntensity,
+        );
+        rimLight.position.set(-2.6, 3.8, -3.8);
         scene.add(rimLight);
+        rimRef.current = rimLight;
 
         const isInitialRoom = isRoomBackdrop(viewerConfig?.background);
         const grid = new THREE.GridHelper(8, 16, 0x485365, 0x334155);
@@ -250,6 +280,12 @@ export default function AdminThreeStudio({
                 );
 
                 pivot.add(root);
+                applyObjectAppearance(
+                    THREE,
+                    pivot,
+                    viewerConfig?.objectColor,
+                    viewerConfig?.objectFinish,
+                );
 
                 if (gltf.animations && gltf.animations.length > 0) {
                     const mixer = new THREE.AnimationMixer(root);
@@ -332,6 +368,7 @@ export default function AdminThreeStudio({
             grid.material.dispose();
             shadowFloorGeo.dispose();
             shadowFloorMat.dispose();
+            envRT.dispose();
             renderer.dispose();
             if (renderer.domElement.parentNode === container) {
                 container.removeChild(renderer.domElement);
@@ -360,20 +397,45 @@ export default function AdminThreeStudio({
             );
             pivotRef.current.scale.setScalar(scale);
         }
+        const profile = getStudioLightingProfile(viewerConfig.background);
+
         if (ambientRef.current) {
             ambientRef.current.intensity =
-                Number(viewerConfig.ambientIntensity ?? 1.05) || 0;
+                Number(viewerConfig.ambientIntensity ?? 0.45) || 0;
         }
         if (directionalRef.current) {
             directionalRef.current.intensity =
-                Number(viewerConfig.directionalIntensity ?? 2.0) || 0;
+                Number(viewerConfig.directionalIntensity ?? 1.85) || 0;
+            directionalRef.current.color.set(profile.keyColor);
         }
+        if (rimRef.current) {
+            rimRef.current.color.set(profile.rimColor);
+            rimRef.current.intensity = profile.rimIntensity;
+        }
+        if (hemiRef.current) {
+            hemiRef.current.color.set(profile.hemiSkyColor);
+            hemiRef.current.groundColor.set(profile.hemiGroundColor);
+            hemiRef.current.intensity = profile.hemiIntensity;
+        }
+        if (rendererRef.current) {
+            rendererRef.current.toneMappingExposure = profile.exposure;
+        }
+
         const isRoom = isRoomBackdrop(viewerConfig.background);
         if (sceneRef.current) {
             applyStudioSceneBackground(
                 THREE,
                 sceneRef.current,
                 viewerConfig.background,
+            );
+            sceneRef.current.environmentIntensity = profile.envIntensity;
+        }
+        if (pivotRef.current) {
+            applyObjectAppearance(
+                THREE,
+                pivotRef.current,
+                viewerConfig.objectColor,
+                viewerConfig.objectFinish,
             );
         }
         if (shadowFloorRef.current) {

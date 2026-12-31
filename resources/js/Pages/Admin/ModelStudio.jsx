@@ -3,6 +3,8 @@ import { Suspense, lazy, useEffect, useState } from 'react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import {
     STUDIO_BG_TEMPLATES,
+    STUDIO_OBJECT_COLORS,
+    STUDIO_OBJECT_FINISHES,
     STUDIO_SOLID_COLORS,
 } from '../../utils/studioBackdrop';
 
@@ -35,8 +37,10 @@ function buildDefaultConfig() {
         rotation: { x: 0, y: 0, z: 0 },
         scale: 1,
         background: 'transparent',
-        ambientIntensity: 1.05,
-        directionalIntensity: 2.0,
+        objectColor: 'original',
+        objectFinish: 'original',
+        ambientIntensity: 0.45,
+        directionalIntensity: 1.85,
         cameraPosition: { x: 2.4, y: 1.5, z: 2.6 },
         cameraTarget: { x: 0, y: 0, z: 0 },
         animation: {
@@ -274,12 +278,20 @@ export default function ModelStudio({ model: initialModel, categories = [] }) {
                 String(viewerConfig.background || 'transparent'),
             );
             formData.append(
+                'viewer_config[objectColor]',
+                String(viewerConfig.objectColor || 'original'),
+            );
+            formData.append(
+                'viewer_config[objectFinish]',
+                String(viewerConfig.objectFinish || 'original'),
+            );
+            formData.append(
                 'viewer_config[ambientIntensity]',
-                String(viewerConfig.ambientIntensity ?? 1.05),
+                String(viewerConfig.ambientIntensity ?? 0.45),
             );
             formData.append(
                 'viewer_config[directionalIntensity]',
-                String(viewerConfig.directionalIntensity ?? 2.0),
+                String(viewerConfig.directionalIntensity ?? 1.85),
             );
             if (thumbnailBlob) {
                 formData.append(
@@ -1014,8 +1026,145 @@ export default function ModelStudio({ model: initialModel, categories = [] }) {
 
                                                 <div className="border-t border-[#EDF2F8] pt-3 dark:border-td-surface">
                                                     <div className="flex items-center justify-between gap-2">
+                                                        <div>
+                                                            <p className="text-[11px] font-bold">
+                                                                Warna &amp; Material Objek 3D
+                                                            </p>
+                                                            <p className="text-[10px] text-td-steel dark:text-td-text-soft">
+                                                                Ubah warna &amp; tekstur permukaan objek langsung
+                                                            </p>
+                                                        </div>
+                                                        <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#DCE4F0] bg-white px-2 py-1 text-[10px] font-semibold text-td-canvas hover:border-td-blue dark:border-td-surface dark:bg-td-recessed dark:text-td-ink">
+                                                            <input
+                                                                type="color"
+                                                                value={
+                                                                    /^#[0-9A-Fa-f]{6}$/.test(
+                                                                        String(
+                                                                            viewerConfig.objectColor ||
+                                                                                '',
+                                                                        ),
+                                                                    )
+                                                                        ? viewerConfig.objectColor
+                                                                        : '#458DCC'
+                                                                }
+                                                                onChange={(e) =>
+                                                                    setViewerConfig(
+                                                                        (
+                                                                            prev,
+                                                                        ) => ({
+                                                                            ...prev,
+                                                                            objectColor:
+                                                                                e.target.value.toUpperCase(),
+                                                                        }),
+                                                                    )
+                                                                }
+                                                                className="h-4 w-4 cursor-pointer rounded border-0 bg-transparent p-0"
+                                                            />
+                                                            <span>Custom</span>
+                                                        </label>
+                                                    </div>
+
+                                                    <div className="mt-2 grid grid-cols-3 gap-1.5">
+                                                        {STUDIO_OBJECT_COLORS.map(
+                                                            (col) => {
+                                                                const currentObjColor =
+                                                                    String(
+                                                                        viewerConfig.objectColor ||
+                                                                            'original',
+                                                                    ).toUpperCase();
+                                                                const isSelected =
+                                                                    currentObjColor ===
+                                                                    String(
+                                                                        col.id,
+                                                                    ).toUpperCase();
+                                                                return (
+                                                                    <button
+                                                                        key={
+                                                                            col.id
+                                                                        }
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            setViewerConfig(
+                                                                                (
+                                                                                    prev,
+                                                                                ) => ({
+                                                                                    ...prev,
+                                                                                    objectColor:
+                                                                                        col.id,
+                                                                                }),
+                                                                            )
+                                                                        }
+                                                                        className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left text-[10px] font-semibold transition-all ${
+                                                                            isSelected
+                                                                                ? 'border-td-blue-bright bg-[#EEF5FC] text-td-blue ring-1 ring-td-blue-bright dark:bg-td-blue/20 dark:text-td-blue-bright'
+                                                                                : 'border-[#DCE4F0] bg-white text-td-steel hover:border-td-blue/60 dark:border-td-surface dark:bg-td-recessed dark:text-td-text'
+                                                                        }`}
+                                                                    >
+                                                                        <span
+                                                                            className="h-3.5 w-3.5 shrink-0 rounded-full border border-[#C5D3E6]"
+                                                                            style={{
+                                                                                background:
+                                                                                    col.swatch ===
+                                                                                    'original'
+                                                                                        ? 'conic-gradient(#e2e8f0 0deg 90deg, #94a3b8 90deg 180deg, #475569 180deg 270deg, #f8fafc 270deg 360deg)'
+                                                                                        : col.swatch,
+                                                                            }}
+                                                                        />
+                                                                        <span className="truncate">
+                                                                            {
+                                                                                col.label
+                                                                            }
+                                                                        </span>
+                                                                    </button>
+                                                                );
+                                                            },
+                                                        )}
+                                                    </div>
+
+                                                    <div className="mt-2.5 flex flex-wrap gap-1">
+                                                        {STUDIO_OBJECT_FINISHES.map(
+                                                            (fin) => {
+                                                                const activeFin =
+                                                                    (viewerConfig.objectFinish ||
+                                                                        'original') ===
+                                                                    fin.id;
+                                                                return (
+                                                                    <button
+                                                                        key={
+                                                                            fin.id
+                                                                        }
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            setViewerConfig(
+                                                                                (
+                                                                                    prev,
+                                                                                ) => ({
+                                                                                    ...prev,
+                                                                                    objectFinish:
+                                                                                        fin.id,
+                                                                                }),
+                                                                            )
+                                                                        }
+                                                                        className={`cursor-pointer rounded-md px-2 py-1 text-[10px] font-semibold transition-colors ${
+                                                                            activeFin
+                                                                                ? 'bg-td-blue-bright text-td-canvas'
+                                                                                : 'border border-[#DCE4F0] bg-white text-td-steel hover:border-td-blue dark:border-td-surface dark:bg-td-recessed dark:text-td-text-soft'
+                                                                        }`}
+                                                                    >
+                                                                        {
+                                                                            fin.label
+                                                                        }
+                                                                    </button>
+                                                                );
+                                                            },
+                                                        )}
+                                                    </div>
+                                                </div>
+
+                                                <div className="border-t border-[#EDF2F8] pt-3 dark:border-td-surface">
+                                                    <div className="flex items-center justify-between gap-2">
                                                         <p className="text-[11px] font-bold">
-                                                            Warna Polos &amp; Custom
+                                                            Warna Latar Belakang (Polos)
                                                         </p>
                                                         <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#DCE4F0] bg-white px-2 py-1 text-[10px] font-semibold text-td-canvas hover:border-td-blue dark:border-td-surface dark:bg-td-recessed dark:text-td-ink">
                                                             <input
