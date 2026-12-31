@@ -1,0 +1,307 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../js/**/*.{js,jsx}';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-display: 'Sora', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-poppins: 'Poppins', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+    /* 12-color ThreeDimensions Blue & Slate Palette */
+    --color-td-canvas: #181C24;
+    --color-td-recessed: #191E23;
+    --color-td-surface: #272D39;
+    --color-td-steel: #485365;
+    --color-td-slate-mid: #535B69;
+    --color-td-slate-alt: #555B68;
+    --color-td-graphite: #525761;
+    --color-td-muted: #79808F;
+    --color-td-text-soft: #9AA6BC;
+    --color-td-text: #9BA7BD;
+    --color-td-blue: #3680C1;
+    --color-td-blue-bright: #458DCC;
+
+    /* High-contrast crisp heading ink */
+    --color-td-ink: #F4F7FB;
+}
+
+@layer base {
+    html,
+    body {
+        overflow-x: clip;
+    }
+
+    * {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    *::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+
+    html {
+        background-color: #FFFFFF;
+        color: var(--color-td-canvas);
+        font-family: var(--font-sans);
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        touch-action: manipulation;
+    }
+
+    html.dark {
+        background-color: var(--color-td-canvas);
+        color: var(--color-td-ink);
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+        outline: 2px solid var(--color-td-blue-bright);
+        outline-offset: 2px;
+    }
+
+    input,
+    textarea,
+    select,
+    button {
+        font-family: inherit;
+    }
+
+    input[type='password']::-ms-reveal,
+    input[type='password']::-ms-clear {
+        display: none;
+    }
+
+    input[type='search']::-webkit-search-decoration,
+    input[type='search']::-webkit-search-cancel-button,
+    input[type='search']::-webkit-search-results-button,
+    input[type='search']::-webkit-search-results-decoration {
+        -webkit-appearance: none;
+    }
+}
+
+/* Crisp View Transition for Dark/Light Mode */
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+    transition: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+::view-transition-group(root),
+::view-transition-image-pair(root) {
+    animation: none;
+    isolation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+    will-change: clip-path;
+}
+
+::view-transition-old(root) {
+    z-index: 1;
+}
+
+::view-transition-new(root) {
+    z-index: 9999;
+}
+
+@keyframes themeRippleOut {
+    0% {
+        transform: translate(-50%, -50%) scale(0.4);
+        opacity: 0.7;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(3.2);
+        opacity: 0;
+    }
+}
+
+.animate-theme-ripple {
+    animation: themeRippleOut 1100ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes alertShake {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    20% {
+        transform: translateX(-5px);
+    }
+    40% {
+        transform: translateX(5px);
+    }
+    60% {
+        transform: translateX(-3px);
+    }
+    80% {
+        transform: translateX(3px);
+    }
+}
+
+.animate-alert-shake {
+    animation: alertShake 380ms ease-out;
+}
+
+.td-form-scroll {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.td-form-scroll::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+@keyframes authSwapIn {
+    0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.animate-auth-swap {
+    animation: authSwapIn 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes marqueeInfinite {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+    100% {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+.animate-marquee-infinite {
+    animation: marqueeInfinite 32s linear infinite;
+}
+
+@keyframes sheetRiseUp {
+    0% {
+        transform: translate3d(0, 100vh, 0);
+    }
+    100% {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.animate-sheet-rise {
+    animation: sheetRiseUp 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes sheetSlideDown {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+    100% {
+        transform: translate3d(0, 100vh, 0);
+    }
+}
+
+.animate-sheet-down {
+    animation: sheetSlideDown 520ms cubic-bezier(0.4, 0, 0.6, 1) forwards;
+}
+
+@keyframes tdCubeSpin {
+    0% {
+        transform: rotateX(-20deg) rotateY(0deg);
+    }
+    50% {
+        transform: rotateX(16deg) rotateY(180deg);
+    }
+    100% {
+        transform: rotateX(-20deg) rotateY(360deg);
+    }
+}
+
+.animate-td-cube-spin {
+    transform-style: preserve-3d;
+    animation: tdCubeSpin 9s linear infinite;
+}
+
+@keyframes tdPromoWaveReveal {
+    0% {
+        clip-path: circle(0% at 14% 92%);
+        transform: translate3d(0, 10px, 0) scale(0.96);
+    }
+    100% {
+        clip-path: circle(165% at 14% 92%);
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+.animate-promo-wave {
+    animation: tdPromoWaveReveal 1400ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes tdCheckPop {
+    0% {
+        transform: scale(0.35) rotate(-18deg);
+    }
+    55% {
+        transform: scale(1.18) rotate(6deg);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+@keyframes tdCheckDraw {
+    0% {
+        stroke-dashoffset: 24;
+    }
+    100% {
+        stroke-dashoffset: 0;
+    }
+}
+
+.animate-td-check-pop {
+    animation: tdCheckPop 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-td-check-draw {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    animation: tdCheckDraw 360ms 90ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-auth-swap,
+    .animate-marquee-infinite,
+    .animate-sheet-rise,
+    .animate-sheet-down,
+    .animate-td-cube-spin,
+    .animate-promo-wave,
+    .animate-td-check-pop,
+    .animate-td-check-draw {
+        animation: none;
+        stroke-dashoffset: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-theme-ripple,
+    .animate-alert-shake {
+        animation: none;
+    }
+}
